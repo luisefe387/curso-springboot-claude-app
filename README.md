@@ -1,0 +1,115 @@
+# 1-spring-app
+
+API REST de ejemplo con Spring Boot 4 y Java 25, creada como proyecto base de un curso de Spring Boot con Claude Code.
+
+Incluye un endpoint de saludo, documentación interactiva con Swagger UI, monitoreo con Actuator y reinicio automático con DevTools. Todavía no tiene lógica de negocio ni base de datos.
+
+## Tecnologías
+
+| Tecnología | Versión | Uso |
+| --- | --- | --- |
+| Java | 25 | Lenguaje |
+| Spring Boot | 4.2.0 | Framework |
+| Spring Web MVC | Gestionada por Spring Boot | API REST |
+| Spring Boot Actuator | Gestionada por Spring Boot | Estado y métricas de la aplicación |
+| Spring Boot DevTools | Gestionada por Spring Boot | Reinicio automático en desarrollo |
+| SpringDoc OpenAPI | 3.2.1 | Documentación y Swagger UI |
+| Maven | Wrapper incluido | Compilación y dependencias |
+
+## Requisitos
+
+- JDK 25
+- Git
+
+No hace falta instalar Maven: el proyecto incluye Maven Wrapper.
+
+## Cómo ejecutarlo
+
+```bash
+git clone https://github.com/luisefe387/curso-springboot-claude-app.git
+cd curso-springboot-claude-app
+```
+
+En Windows:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+En Linux o macOS:
+
+```bash
+sh mvnw spring-boot:run
+```
+
+La aplicación arranca en <http://localhost:8080>.
+
+## Endpoint de ejemplo
+
+`GET /api/hello`
+
+| Parámetro | Tipo | Obligatorio | Valor por defecto |
+| --- | --- | --- | --- |
+| `name` | query | No | `Mundo` |
+
+```bash
+curl "http://localhost:8080/api/hello?name=Luis"
+```
+
+```json
+{
+  "message": "Hola, Luis! Como estas?",
+  "name": "Luis",
+  "timestamp": "2026-12-17T17:49:13.7295008"
+}
+```
+
+## Documentación y monitoreo
+
+Con la aplicación en marcha:
+
+| Recurso | URL |
+| --- | --- |
+| Swagger UI | <http://localhost:8080/swagger-ui.html> |
+| Especificación OpenAPI | <http://localhost:8080/v3/api-docs> |
+| Estado de la aplicación | <http://localhost:8080/actuator/health> |
+| Información de la aplicación | <http://localhost:8080/actuator/info> |
+| Métricas | <http://localhost:8080/actuator/metrics> |
+
+Actuator también expone `env`, `beans` y `mappings`. Esta configuración está pensada para desarrollo local; conviene restringirla antes de desplegar la aplicación.
+
+## Estructura del proyecto
+
+```text
+src/main/java/com/luis/course/claude/springboot
+├── Application.java   Clase principal
+├── controller/        Controladores REST
+├── entity/            Entidades del dominio (sin clases todavía)
+├── model/             Modelos y DTOs (sin clases todavía)
+├── repository/        Acceso a datos (sin clases todavía)
+└── service/           Lógica de negocio (sin clases todavía)
+```
+
+La configuración está en `src/main/resources/application.properties`.
+
+## Reinicio automático
+
+DevTools reinicia la aplicación cuando cambian las clases compiladas. Activa la compilación automática en tu IDE o recompila desde otra terminal:
+
+```powershell
+.\mvnw.cmd compile
+```
+
+## Tests y empaquetado
+
+Este comando ejecuta los tests y genera el jar en `target/`:
+
+```powershell
+.\mvnw.cmd package
+```
+
+Para ejecutar el jar:
+
+```bash
+java -jar target/1-spring-app-0.0.1-SNAPSHOT.jar
+```
