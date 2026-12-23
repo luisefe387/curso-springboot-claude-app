@@ -31,6 +31,26 @@ Antes de arrancar la app, comprueba si ya hay una instancia en el puerto 8080: s
 - Los controladores se documentan con `@Tag` y `@Operation`. `HelloController` (`GET /api/hello`) devuelve un `Map` a propósito, en lugar de un DTO o record.
 - Toda la configuración está en `src/main/resources/application.properties` (formato properties, no YAML): puerto, DevTools, SpringDoc y Actuator.
 
+## Available skills
+
+| Skill | Ubicación | Qué hace |
+| --- | --- | --- |
+| `greeting` | `.claude/skills/greeting/SKILL.md` | Saludo amistoso con día, fecha y hora locales, y un pensamiento célebre para motivar el día |
+
+## Skills trigger rules
+
+Invoca estos skills automáticamente con la herramienta Skill, antes de responder y sin esperar a que el usuario los nombre.
+
+### `greeting`
+
+Actívalo cada vez que el usuario salude, con cualquier variante, idioma o forma de escribirlo:
+
+- "hola", "hola, ¿cómo estás?", "hola, ¿qué tal?"
+- "buen día", "buenos días", "buenas tardes", "buenas noches", "buenas"
+- "hey", "saludos", "hello"
+
+Si el mensaje saluda y además pide una tarea, activa el skill y haz también la tarea. No lo actives cuando el saludo sea parte del trabajo, como al cambiar `/api/hello` o el texto "Hola, ...".
+
 ## Particularidades de Spring Boot 4
 
 - El starter web es `spring-boot-starter-webmvc`, no `spring-boot-starter-web`.
