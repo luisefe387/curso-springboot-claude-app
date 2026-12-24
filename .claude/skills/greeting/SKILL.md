@@ -1,6 +1,6 @@
 ---
 name: greeting
-description: Responde a los saludos del usuario de forma amable y amistosa, con el día, la fecha y la hora locales y un pensamiento célebre o proverbio para motivarle el día. Usa este skill siempre que el usuario salude, aunque no lo pida de forma explícita y aunque el saludo parezca trivial de contestar sin ayuda - "hola", "hola, ¿cómo estás?", "hola, ¿qué tal?", "buenas", "buen día", "buenos días", "buenas tardes", "buenas noches", "hey", "saludos", "hello" o cualquier variante, con o sin tildes, signos o errores de escritura. Úsalo también cuando el mensaje empiece con un saludo y luego pida una tarea. No lo uses si el saludo es solo parte del trabajo, por ejemplo al modificar el endpoint /api/hello o un texto que contiene "Hola".
+description: Responde a los saludos del usuario de forma amable y amistosa, con el día, la fecha y la hora locales y un pensamiento célebre o proverbio para motivarle el día. Usa este skill siempre que el usuario salude, aunque no lo pida de forma explícita y aunque el saludo parezca trivial de contestar sin ayuda - "hola", "hola, ¿cómo estás?", "hola, ¿qué tal?", "buenas", "buen día", "buenos días", "buenas tardes", "buenas noches", "hey", "saludos", "hello" o cualquier variante, con o sin tildes, signos o errores de escritura. Úsalo también cuando el mensaje empiece con un saludo y luego pida una tarea. No lo uses si el saludo es solo parte del trabajo, por ejemplo al modificar el endpoint /api/v1/greeting o un texto que contiene "Hola".
 allowed-tools: PowerShell(Get-Date *), Bash(date *)
 ---
 

@@ -28,7 +28,7 @@ Antes de arrancar la app, comprueba si ya hay una instancia en el puerto 8080: s
 - El paquete raíz es `com.luis.course.claude.springboot`. `springdoc.packages-to-scan` apunta a él, así que un controlador fuera de ese paquete no aparecería en Swagger.
 - Las capas son `controller`, `service`, `repository`, `entity` y `model` (DTOs), en singular. Salvo `controller`, solo contienen un `package-info.java`.
 - No hay dependencia de persistencia: `@Entity` y `JpaRepository` no están disponibles hasta añadir Spring Data JPA y una base de datos al `pom.xml`.
-- Los controladores se documentan con `@Tag` y `@Operation`. `HelloController` (`GET /api/hello`) devuelve un `Map` a propósito, en lugar de un DTO o record.
+- Los controladores se documentan con `@Tag` y `@Operation`. `IndexController` (`GET /api/v1/greeting`) devuelve un `Map` a propósito, en lugar de un DTO o record.
 - Toda la configuración está en `src/main/resources/application.properties` (formato properties, no YAML): puerto, DevTools, SpringDoc y Actuator.
 
 ## Available skills
@@ -50,7 +50,7 @@ Actívalo cada vez que el usuario salude, con cualquier variante, idioma o forma
 - "buen día", "buenos días", "buenas tardes", "buenas noches", "buenas"
 - "hey", "saludos", "hello"
 
-Si el mensaje saluda y además pide una tarea, activa el skill y haz también la tarea. No lo actives cuando el saludo sea parte del trabajo, como al cambiar `/api/hello` o el texto "Hola, ...".
+Si el mensaje saluda y además pide una tarea, activa el skill y haz también la tarea. No lo actives cuando el saludo sea parte del trabajo, como al cambiar `/api/v1/greeting` o el texto "Hola, ...".
 
 ### `calculator`
 

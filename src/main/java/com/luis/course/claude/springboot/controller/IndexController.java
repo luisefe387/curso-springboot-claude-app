@@ -2,7 +2,6 @@ package com.luis.course.claude.springboot.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,11 +13,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/hello")
+@RequestMapping("/api/v1")
 @Tag(name = "Hello", description = "Endpoint de ejemplo para probar Swagger UI")
-public class HelloController {
+public class IndexController {
 
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping("/greeting")
     @Operation(summary = "Saludo", description = "Devuelve un saludo personalizado en formato JSON")
     public ResponseEntity<Map<String, Object>> hello(@RequestParam(defaultValue = "Mundo") String name) {
         Map<String, Object> response = new LinkedHashMap<>();

@@ -46,14 +46,14 @@ La aplicación arranca en <http://localhost:8080>.
 
 ## Endpoint de ejemplo
 
-`GET /api/hello`
+`GET /api/v1/greeting`
 
 | Parámetro | Tipo | Obligatorio | Valor por defecto |
 | --- | --- | --- | --- |
 | `name` | query | No | `Mundo` |
 
 ```bash
-curl "http://localhost:8080/api/hello?name=Luis"
+curl "http://localhost:8080/api/v1/greeting?name=Luis"
 ```
 
 ```json
