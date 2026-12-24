@@ -36,6 +36,7 @@ Antes de arrancar la app, comprueba si ya hay una instancia en el puerto 8080: s
 | Skill | Ubicación | Qué hace |
 | --- | --- | --- |
 | `greeting` | `.claude/skills/greeting/SKILL.md` | Saludo amistoso con día, fecha y hora locales, y un pensamiento célebre para motivar el día |
+| `calculator` | `.claude/skills/calculator/SKILL.md` | Menú para sumar, restar, multiplicar, dividir o promediar números separados por coma |
 
 ## Skills trigger rules
 
@@ -50,6 +51,15 @@ Actívalo cada vez que el usuario salude, con cualquier variante, idioma o forma
 - "hey", "saludos", "hello"
 
 Si el mensaje saluda y además pide una tarea, activa el skill y haz también la tarea. No lo actives cuando el saludo sea parte del trabajo, como al cambiar `/api/hello` o el texto "Hola, ...".
+
+### `calculator`
+
+Actívalo cada vez que el usuario envíe dos o más números separados por coma, aunque no pida nada más:
+
+- "10, 5, 2", "3,4,5", "-2, 7.5, 100"
+- "suma 4, 8, 15", "promedio de 7, 9, 10"
+
+No lo actives cuando los números sean parte de otra tarea (código, CSV, puertos, versiones) o respondan a una pregunta tuya.
 
 ## Particularidades de Spring Boot 4
 
