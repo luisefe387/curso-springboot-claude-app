@@ -24,6 +24,7 @@ class IndexControllerTests {
 
     private static final String GREETING_URL = "/api/v1/greeting";
     private static final String GREETING_USER_URL = "/api/v1/greeting/user";
+    private static final String GREETING_USER_DTO_URL = "/api/v1/greeting/user-dto";
 
     @Autowired
     private MockMvc mockMvc;
@@ -87,6 +88,42 @@ class IndexControllerTests {
     @DisplayName("Devuelve los campos de la respuesta y del usuario en el orden esperado")
     void returnsUserFieldsInOrder() throws Exception {
         mockMvc.perform(get(GREETING_USER_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.keys()", contains("message", "user", "timestamp")))
+                .andExpect(jsonPath("$.user.keys()", contains("name", "lastname", "email")));
+    }
+
+    @Test
+    @DisplayName("Saluda al usuario del DTO con su nombre, apellido y email")
+    void greetsUserDtoWithGivenData() throws Exception {
+        mockMvc.perform(get(GREETING_USER_DTO_URL)
+                        .param("name", "Ana")
+                        .param("lastname", "Gómez")
+                        .param("email", "ana.gomez@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Hola, Ana Gómez! Como estas?"))
+                .andExpect(jsonPath("$.user.name").value("Ana"))
+                .andExpect(jsonPath("$.user.lastname").value("Gómez"))
+                .andExpect(jsonPath("$.user.email").value("ana.gomez@example.com"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("Usa los datos de ejemplo en el DTO cuando no se envía el usuario")
+    void usesDefaultUserDtoWhenMissing() throws Exception {
+        mockMvc.perform(get(GREETING_USER_DTO_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Hola, Juan Pérez! Como estas?"))
+                .andExpect(jsonPath("$.user.name").value("Juan"))
+                .andExpect(jsonPath("$.user.lastname").value("Pérez"))
+                .andExpect(jsonPath("$.user.email").value("juan.perez@example.com"));
+    }
+
+    @Test
+    @DisplayName("Devuelve los campos de la respuesta y del DTO en el orden esperado")
+    void returnsUserDtoFieldsInOrder() throws Exception {
+        mockMvc.perform(get(GREETING_USER_DTO_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keys()", contains("message", "user", "timestamp")))
                 .andExpect(jsonPath("$.user.keys()", contains("name", "lastname", "email")));

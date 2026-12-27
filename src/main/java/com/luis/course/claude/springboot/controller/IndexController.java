@@ -1,5 +1,6 @@
 package com.luis.course.claude.springboot.controller;
 
+import com.luis.course.claude.springboot.model.UserDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,22 @@ public class IndexController {
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Hola, " + name + " " + lastname + "! Como estas?");
+        response.put("user", user);
+        response.put("timestamp", LocalDateTime.now());
+        return response;
+    }
+
+    @GetMapping(value = "/greeting/user-dto", produces = MediaType.APPLICATION_JSON_VALUE)
+    @ResponseStatus(HttpStatus.OK)
+    @Operation(summary = "Saludo a un usuario con DTO", description = "Devuelve un saludo con los datos del usuario en un objeto UserDto")
+    public Map<String, Object> helloUserDto(
+            @RequestParam(defaultValue = "Juan") String name,
+            @RequestParam(defaultValue = "Pérez") String lastname,
+            @RequestParam(defaultValue = "juan.perez@example.com") String email) {
+        UserDto user = new UserDto(name, lastname, email);
+
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Hola, " + user.getName() + " " + user.getLastname() + "! Como estas?");
         response.put("user", user);
         response.put("timestamp", LocalDateTime.now());
         return response;

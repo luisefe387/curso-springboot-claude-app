@@ -92,6 +92,12 @@ curl "http://localhost:8080/api/v1/greeting/user?name=Ana&lastname=Gomez&email=a
 }
 ```
 
+### Saludo a un usuario con DTO
+
+`GET /api/v1/greeting/user-dto`
+
+Recibe los mismos parámetros y devuelve la misma respuesta que `/api/v1/greeting/user`, pero `user` es un objeto de la clase `UserDto` en lugar de un `Map`.
+
 ## Documentación y monitoreo
 
 Con la aplicación en marcha:
@@ -113,7 +119,7 @@ src/main/java/com/luis/course/claude/springboot
 ├── Application.java   Clase principal
 ├── controller/        Controladores REST
 ├── entity/            Entidades del dominio (sin clases todavía)
-├── model/             Modelos y DTOs (sin clases todavía)
+├── model/             Modelos y DTOs
 ├── repository/        Acceso a datos (sin clases todavía)
 └── service/           Lógica de negocio (sin clases todavía)
 ```
