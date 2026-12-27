@@ -8,6 +8,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -80,6 +81,14 @@ class IndexControllerTests {
                 .andExpect(jsonPath("$.name").value("Juan"))
                 .andExpect(jsonPath("$.lastname").value("Pérez"))
                 .andExpect(jsonPath("$.email").value("juan.perez@example.com"));
+    }
+
+    @Test
+    @DisplayName("Devuelve los campos del usuario en el orden esperado")
+    void returnsUserFieldsInOrder() throws Exception {
+        mockMvc.perform(get(GREETING_USER_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.keys()", contains("message", "name", "lastname", "email", "timestamp")));
     }
 
     @Test
