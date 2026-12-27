@@ -22,6 +22,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class IndexControllerTests {
 
     private static final String GREETING_URL = "/api/v1/greeting";
+    private static final String GREETING_USER_URL = "/api/v1/greeting/user";
 
     @Autowired
     private MockMvc mockMvc;
@@ -52,6 +53,33 @@ class IndexControllerTests {
         mockMvc.perform(get(GREETING_URL).param("name", ""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Mundo"));
+    }
+
+    @Test
+    @DisplayName("Saluda al usuario con su nombre, apellido y email")
+    void greetsUserWithGivenData() throws Exception {
+        mockMvc.perform(get(GREETING_USER_URL)
+                        .param("name", "Ana")
+                        .param("lastname", "Gómez")
+                        .param("email", "ana.gomez@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Hola, Ana Gómez! Como estas?"))
+                .andExpect(jsonPath("$.name").value("Ana"))
+                .andExpect(jsonPath("$.lastname").value("Gómez"))
+                .andExpect(jsonPath("$.email").value("ana.gomez@example.com"))
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName("Usa los datos de ejemplo cuando no se envía el usuario")
+    void usesDefaultUserWhenMissing() throws Exception {
+        mockMvc.perform(get(GREETING_USER_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Hola, Juan Pérez! Como estas?"))
+                .andExpect(jsonPath("$.name").value("Juan"))
+                .andExpect(jsonPath("$.lastname").value("Pérez"))
+                .andExpect(jsonPath("$.email").value("juan.perez@example.com"));
     }
 
     @Test

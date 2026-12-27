@@ -44,7 +44,9 @@ sh mvnw spring-boot:run
 
 La aplicación arranca en <http://localhost:8080>.
 
-## Endpoint de ejemplo
+## Endpoints de ejemplo
+
+### Saludo
 
 `GET /api/v1/greeting`
 
@@ -61,6 +63,30 @@ curl "http://localhost:8080/api/v1/greeting?name=Luis"
   "message": "Hola, Luis! Como estas?",
   "name": "Luis",
   "timestamp": "2026-12-17T17:49:13.7295008"
+}
+```
+
+### Saludo a un usuario
+
+`GET /api/v1/greeting/user`
+
+| Parámetro | Tipo | Obligatorio | Valor por defecto |
+| --- | --- | --- | --- |
+| `name` | query | No | `Juan` |
+| `lastname` | query | No | `Pérez` |
+| `email` | query | No | `juan.perez@example.com` |
+
+```bash
+curl "http://localhost:8080/api/v1/greeting/user?name=Ana&lastname=Gomez&email=ana.gomez@example.com"
+```
+
+```json
+{
+  "message": "Hola, Ana Gomez! Como estas?",
+  "name": "Ana",
+  "lastname": "Gomez",
+  "email": "ana.gomez@example.com",
+  "timestamp": "2026-12-24T18:40:00.1234567"
 }
 ```
 
