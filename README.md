@@ -83,9 +83,11 @@ curl "http://localhost:8080/api/v1/greeting/user?name=Ana&lastname=Gomez&email=a
 ```json
 {
   "message": "Hola, Ana Gomez! Como estas?",
-  "name": "Ana",
-  "lastname": "Gomez",
-  "email": "ana.gomez@example.com",
+  "user": {
+    "name": "Ana",
+    "lastname": "Gomez",
+    "email": "ana.gomez@example.com"
+  },
   "timestamp": "2026-12-24T18:40:00.1234567"
 }
 ```

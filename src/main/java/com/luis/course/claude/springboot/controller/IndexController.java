@@ -37,11 +37,14 @@ public class IndexController {
             @RequestParam(defaultValue = "Juan") String name,
             @RequestParam(defaultValue = "Pérez") String lastname,
             @RequestParam(defaultValue = "juan.perez@example.com") String email) {
+        Map<String, Object> user = new LinkedHashMap<>();
+        user.put("name", name);
+        user.put("lastname", lastname);
+        user.put("email", email);
+
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Hola, " + name + " " + lastname + "! Como estas?");
-        response.put("name", name);
-        response.put("lastname", lastname);
-        response.put("email", email);
+        response.put("user", user);
         response.put("timestamp", LocalDateTime.now());
         return response;
     }

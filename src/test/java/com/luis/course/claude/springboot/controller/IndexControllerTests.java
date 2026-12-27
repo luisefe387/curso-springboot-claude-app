@@ -66,9 +66,9 @@ class IndexControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.message").value("Hola, Ana Gómez! Como estas?"))
-                .andExpect(jsonPath("$.name").value("Ana"))
-                .andExpect(jsonPath("$.lastname").value("Gómez"))
-                .andExpect(jsonPath("$.email").value("ana.gomez@example.com"))
+                .andExpect(jsonPath("$.user.name").value("Ana"))
+                .andExpect(jsonPath("$.user.lastname").value("Gómez"))
+                .andExpect(jsonPath("$.user.email").value("ana.gomez@example.com"))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty());
     }
 
@@ -78,17 +78,18 @@ class IndexControllerTests {
         mockMvc.perform(get(GREETING_USER_URL))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Hola, Juan Pérez! Como estas?"))
-                .andExpect(jsonPath("$.name").value("Juan"))
-                .andExpect(jsonPath("$.lastname").value("Pérez"))
-                .andExpect(jsonPath("$.email").value("juan.perez@example.com"));
+                .andExpect(jsonPath("$.user.name").value("Juan"))
+                .andExpect(jsonPath("$.user.lastname").value("Pérez"))
+                .andExpect(jsonPath("$.user.email").value("juan.perez@example.com"));
     }
 
     @Test
-    @DisplayName("Devuelve los campos del usuario en el orden esperado")
+    @DisplayName("Devuelve los campos de la respuesta y del usuario en el orden esperado")
     void returnsUserFieldsInOrder() throws Exception {
         mockMvc.perform(get(GREETING_USER_URL))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.keys()", contains("message", "name", "lastname", "email", "timestamp")));
+                .andExpect(jsonPath("$.keys()", contains("message", "user", "timestamp")))
+                .andExpect(jsonPath("$.user.keys()", contains("name", "lastname", "email")));
     }
 
     @Test
