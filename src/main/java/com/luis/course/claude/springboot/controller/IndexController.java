@@ -60,7 +60,7 @@ public class IndexController {
         UserDto user = new UserDto(name, lastname, email);
 
         Map<String, Object> response = new LinkedHashMap<>();
-        response.put("message", "Hola, " + user.getName() + " " + user.getLastname() + "! Como estas?");
+        response.put("message", "Hola, " + user.name() + " " + user.lastname() + "! Como estas?");
         response.put("user", user);
         response.put("timestamp", LocalDateTime.now());
         return response;

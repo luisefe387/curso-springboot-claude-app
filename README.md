@@ -96,7 +96,7 @@ curl "http://localhost:8080/api/v1/greeting/user?name=Ana&lastname=Gomez&email=a
 
 `GET /api/v1/greeting/user-dto`
 
-Recibe los mismos parámetros y devuelve la misma respuesta que `/api/v1/greeting/user`, pero `user` es un objeto de la clase `UserDto` en lugar de un `Map`.
+Recibe los mismos parámetros y devuelve la misma respuesta que `/api/v1/greeting/user`, pero `user` es un record inmutable, `UserDto`, en lugar de un `Map`.
 
 ## Documentación y monitoreo
 
