@@ -114,10 +114,10 @@ class IndexControllerTests {
     void usesDefaultUserDtoWhenMissing() throws Exception {
         mockMvc.perform(get(GREETING_USER_DTO_URL))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("Hola, Juan Pérez! Como estas?"))
-                .andExpect(jsonPath("$.user.name").value("Juan"))
-                .andExpect(jsonPath("$.user.lastname").value("Pérez"))
-                .andExpect(jsonPath("$.user.email").value("juan.perez@example.com"));
+                .andExpect(jsonPath("$.message").value("Hola, Luis Pedroza! Como estas?"))
+                .andExpect(jsonPath("$.user.name").value("Luis"))
+                .andExpect(jsonPath("$.user.lastname").value("Pedroza"))
+                .andExpect(jsonPath("$.user.email").value("luis.pedroza@example.com"));
     }
 
     @Test

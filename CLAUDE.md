@@ -28,7 +28,7 @@ Antes de arrancar la app, comprueba si ya hay una instancia en el puerto 8080: s
 - El paquete raíz es `com.luis.course.claude.springboot`. `springdoc.packages-to-scan` apunta a él, así que un controlador fuera de ese paquete no aparecería en Swagger.
 - Las capas son `controller`, `service`, `repository`, `entity` y `model` (DTOs), en singular. `service`, `repository` y `entity` solo contienen un `package-info.java`.
 - No hay dependencia de persistencia: `@Entity` y `JpaRepository` no están disponibles hasta añadir Spring Data JPA y una base de datos al `pom.xml`.
-- Los controladores se documentan con `@Tag` y `@Operation`. `IndexController` (`GET /api/v1/greeting`) devuelve un `Map` a propósito, en lugar de un DTO o record. `GET /api/v1/greeting/user` anida los datos del usuario en un `Map`, y `GET /api/v1/greeting/user-dto` hace lo mismo con el record `UserDto`; son dos variantes a propósito.
+- Los controladores se documentan con `@Tag` y `@Operation`. `IndexController` (`GET /api/v1/greeting`) devuelve un `Map` a propósito, en lugar de un DTO o record. `GET /api/v1/greeting/user` anida los datos del usuario en un `Map`, y `GET /api/v1/greeting/user-dto` devuelve el mismo JSON con los records `MessageDto` y `UserDto`; son dos variantes a propósito.
 - Toda la configuración está en `src/main/resources/application.properties` (formato properties, no YAML): puerto, DevTools, SpringDoc y Actuator.
 
 ## Available skills
