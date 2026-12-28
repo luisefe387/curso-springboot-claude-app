@@ -32,7 +32,7 @@ public class IndexController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping(value = "/greeting/user", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/greeting/user", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Saludo a un usuario", description = "Devuelve un saludo con el nombre, el apellido y el email del usuario")
     public Map<String, Object> helloUser(
@@ -51,7 +51,7 @@ public class IndexController {
         return response;
     }
 
-    @GetMapping(value = "/greeting/user-dto", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping(value = "/greeting/user-dto", produces = {MediaType.APPLICATION_JSON_VALUE, MediaType.APPLICATION_XML_VALUE})
     @ResponseStatus(HttpStatus.OK)
     @Operation(summary = "Saludo a un usuario con DTO", description = "Devuelve un MessageDto con el saludo y los datos del usuario en un UserDto")
     public MessageDto helloUserDto(

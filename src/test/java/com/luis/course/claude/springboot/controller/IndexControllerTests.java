@@ -2,11 +2,15 @@ package com.luis.course.claude.springboot.controller;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -168,39 +172,69 @@ class IndexControllerTests {
                 .andExpect(xpath("/MessageDto/user/name/following-sibling::lastname/following-sibling::email").exists());
     }
 
-    @Test
-    @DisplayName("Responde en JSON con format=json, aunque la cabecera Accept pida XML")
-    void formatParameterTakesPrecedenceOverAcceptHeader() throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL)
-                        .param("format", "json")
-                        .accept(MediaType.APPLICATION_XML))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.message").value("Hola, Luis Pedroza! Como estas?"))
-                .andExpect(jsonPath("$.user.name").value("Luis"));
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("format=json responde en JSON, aunque Accept pida XML")
+    void returnsJsonWhenFormatIsJson(String url) throws Exception {
+        expectJson(mockMvc.perform(get(url).param("format", "json").accept(MediaType.APPLICATION_XML)));
     }
 
-    @Test
-    @DisplayName("Usa la cabecera Accept cuando no se envía format")
-    void usesAcceptHeaderWhenFormatIsMissing() throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).accept(MediaType.APPLICATION_XML))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML));
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("format=xml responde en XML, aunque Accept pida JSON")
+    void returnsXmlWhenFormatIsXml(String url) throws Exception {
+        expectXml(mockMvc.perform(get(url).param("format", "xml").accept(MediaType.APPLICATION_JSON)));
     }
 
-    @Test
-    @DisplayName("Responde en JSON cuando no se indica ningún formato")
-    void returnsJsonByDefault() throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("Sin format, Accept: application/json responde en JSON")
+    void returnsJsonWhenAcceptIsJson(String url) throws Exception {
+        expectJson(mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)));
     }
 
-    @Test
-    @DisplayName("Responde 406 si el endpoint solo produce JSON y se pide XML")
-    void rejectsXmlWhenEndpointOnlyProducesJson() throws Exception {
-        mockMvc.perform(get(GREETING_USER_DTO_URL).param("format", "xml"))
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("Sin format, Accept: application/xml responde en XML")
+    void returnsXmlWhenAcceptIsXml(String url) throws Exception {
+        expectXml(mockMvc.perform(get(url).accept(MediaType.APPLICATION_XML)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("Sin format ni Accept responde en JSON")
+    void returnsJsonByDefault(String url) throws Exception {
+        expectJson(mockMvc.perform(get(url)));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("Responde 406 con un formato desconocido")
+    void rejectsUnknownFormat(String url) throws Exception {
+        mockMvc.perform(get(url).param("format", "pdf"))
                 .andExpect(status().isNotAcceptable());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("Incluye los datos del usuario en JSON")
+    void includesUserDataInJson(String url) throws Exception {
+        expectJson(mockMvc.perform(getAnaGomez(url).param("format", "json")))
+                .andExpect(jsonPath("$.message").value("Hola, Ana Gómez! Como estas?"))
+                .andExpect(jsonPath("$.user.name").value("Ana"))
+                .andExpect(jsonPath("$.user.lastname").value("Gómez"))
+                .andExpect(jsonPath("$.user.email").value("ana.gomez@example.com"));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
+    @DisplayName("Incluye los datos del usuario en XML")
+    void includesUserDataInXml(String url) throws Exception {
+        expectXml(mockMvc.perform(getAnaGomez(url).param("format", "xml")))
+                .andExpect(xpath("/*/message").string("Hola, Ana Gómez! Como estas?"))
+                .andExpect(xpath("/*/user/name").string("Ana"))
+                .andExpect(xpath("/*/user/lastname").string("Gómez"))
+                .andExpect(xpath("/*/user/email").string("ana.gomez@example.com"));
     }
 
     @Test
@@ -215,5 +249,28 @@ class IndexControllerTests {
     void returnsNotFoundForUnknownPath() throws Exception {
         mockMvc.perform(get("/api/v1/no-existe"))
                 .andExpect(status().isNotFound());
+    }
+
+    private static MockHttpServletRequestBuilder getAnaGomez(String url) {
+        return get(url)
+                .param("name", "Ana")
+                .param("lastname", "Gómez")
+                .param("email", "ana.gomez@example.com");
+    }
+
+    private static ResultActions expectJson(ResultActions result) throws Exception {
+        return result
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").isNotEmpty())
+                .andExpect(jsonPath("$.timestamp").isNotEmpty());
+    }
+
+    private static ResultActions expectXml(ResultActions result) throws Exception {
+        return result
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
+                .andExpect(xpath("/*/message[text()]").exists())
+                .andExpect(xpath("/*/timestamp[text()]").exists());
     }
 }

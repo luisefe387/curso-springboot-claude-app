@@ -103,7 +103,7 @@ Recibe los mismos parámetros y devuelve la misma estructura que `/api/v1/greeti
 
 `GET /api/v1/greeting/user-response-entity`
 
-Recibe los mismos parámetros que `/api/v1/greeting/user-dto`, pero devuelve un `ResponseEntity<MessageDto>` y puede responder en JSON o en XML.
+Recibe los mismos parámetros que `/api/v1/greeting/user-dto`, pero el método devuelve un `ResponseEntity<MessageDto>`.
 
 ### Elegir el formato de la respuesta
 
@@ -116,7 +116,7 @@ curl "http://localhost:8080/api/v1/greeting/user-response-entity?format=xml"
 
 Sin `format` se usa la cabecera `Accept`; si tampoco indica un formato, la respuesta es JSON. Los navegadores piden XML en esa cabecera.
 
-También funciona en `/api/v1/greeting`. Los endpoints `/api/v1/greeting/user` y `/api/v1/greeting/user-dto` solo producen JSON y responden 406 con `format=xml`.
+Funciona en todos los endpoints de ejemplo. Un formato desconocido responde 406.
 
 ## Documentación y monitoreo
 
