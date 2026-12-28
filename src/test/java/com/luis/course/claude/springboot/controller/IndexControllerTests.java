@@ -13,9 +13,13 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.oneOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
@@ -170,6 +174,18 @@ class IndexControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(xpath("/MessageDto/message/following-sibling::user/following-sibling::timestamp").exists())
                 .andExpect(xpath("/MessageDto/user/name/following-sibling::lastname/following-sibling::email").exists());
+    }
+
+    @ParameterizedTest(name = "format={0}")
+    @ValueSource(strings = {"json", "xml"})
+    @DisplayName("Incluye las cabeceras X-Color y X-Token en ambos formatos")
+    void includesCustomHeaders(String format) throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).param("format", format))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Color",
+                        is(oneOf("red", "green", "blue", "yellow", "orange", "purple", "pink", "black"))))
+                .andExpect(header().string("X-Token",
+                        matchesPattern("Bearer [\\w-]+\\.[\\w-]+\\.[\\w-]+")));
     }
 
     @ParameterizedTest(name = "{0}")

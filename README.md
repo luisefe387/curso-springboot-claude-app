@@ -103,7 +103,18 @@ Recibe los mismos parámetros y devuelve la misma estructura que `/api/v1/greeti
 
 `GET /api/v1/greeting/user-response-entity`
 
-Recibe los mismos parámetros que `/api/v1/greeting/user-dto`, pero el método devuelve un `ResponseEntity<MessageDto>`.
+Recibe los mismos parámetros que `/api/v1/greeting/user-dto`, pero el método devuelve un `ResponseEntity<MessageDto>` con dos cabeceras personalizadas:
+
+| Cabecera | Valor |
+| --- | --- |
+| `X-Color` | Un color al azar en cada petición, por ejemplo `blue` |
+| `X-Token` | `Bearer` seguido de un JWT público de ejemplo, sin validez como credencial |
+
+Para ver las cabeceras, usa `curl -i`:
+
+```bash
+curl -i "http://localhost:8080/api/v1/greeting/user-response-entity"
+```
 
 ### Elegir el formato de la respuesta
 

@@ -15,12 +15,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
 @RestController
 @RequestMapping("/api/v1")
 @Tag(name = "Hello", description = "Endpoint de ejemplo para probar Swagger UI")
 public class IndexController {
+
+    private static final List<String> COLORS = List.of("red", "green", "blue", "yellow", "orange", "purple", "pink", "black");
+
+    // Token público de ejemplo de jwt.io: no es una credencial real.
+    private static final String SAMPLE_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
+            + ".eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ"
+            + ".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
 
     @GetMapping("/greeting")
     @Operation(summary = "Saludo", description = "Devuelve un saludo personalizado en formato JSON")
@@ -72,8 +81,11 @@ public class IndexController {
         UserDto user = new UserDto(name, lastname, email);
         String message = "Hola, " + user.name() + " " + user.lastname() + "! Como estas?";
         MessageDto body = new MessageDto(message, user, LocalDateTime.now());
+        String color = COLORS.get(ThreadLocalRandom.current().nextInt(COLORS.size()));
         return ResponseEntity.status(HttpStatus.OK)
         // .header("Content-Type", "application/json;charset=UTF-8")
+        .header("X-Color", color)
+        .header("X-Token", "Bearer " + SAMPLE_JWT)
         .body(body);
     }
 }
