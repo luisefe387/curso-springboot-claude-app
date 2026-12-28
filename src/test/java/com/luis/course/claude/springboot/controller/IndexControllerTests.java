@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.xpath;
 
 /**
  * Pruebas de integración con el contexto completo de Spring y el servidor HTTP simulado por MockMvc.
@@ -25,6 +26,7 @@ class IndexControllerTests {
     private static final String GREETING_URL = "/api/v1/greeting";
     private static final String GREETING_USER_URL = "/api/v1/greeting/user";
     private static final String GREETING_USER_DTO_URL = "/api/v1/greeting/user-dto";
+    private static final String GREETING_USER_RESPONSE_ENTITY_URL = "/api/v1/greeting/user-response-entity";
 
     @Autowired
     private MockMvc mockMvc;
@@ -127,6 +129,78 @@ class IndexControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.keys()", contains("message", "user", "timestamp")))
                 .andExpect(jsonPath("$.user.keys()", contains("name", "lastname", "email")));
+    }
+
+    @Test
+    @DisplayName("Saluda en XML con ResponseEntity usando los datos recibidos")
+    void greetsUserResponseEntityWithGivenData() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL)
+                        .param("format", "xml")
+                        .param("name", "Ana")
+                        .param("lastname", "Gómez")
+                        .param("email", "ana.gomez@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
+                .andExpect(xpath("/MessageDto/message").string("Hola, Ana Gómez! Como estas?"))
+                .andExpect(xpath("/MessageDto/user/name").string("Ana"))
+                .andExpect(xpath("/MessageDto/user/lastname").string("Gómez"))
+                .andExpect(xpath("/MessageDto/user/email").string("ana.gomez@example.com"))
+                .andExpect(xpath("/MessageDto/timestamp[text()]").exists());
+    }
+
+    @Test
+    @DisplayName("Usa los datos de ejemplo en XML cuando no se envía el usuario")
+    void usesDefaultUserResponseEntityWhenMissing() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).param("format", "xml"))
+                .andExpect(status().isOk())
+                .andExpect(xpath("/MessageDto/message").string("Hola, Luis Pedroza! Como estas?"))
+                .andExpect(xpath("/MessageDto/user/name").string("Luis"))
+                .andExpect(xpath("/MessageDto/user/lastname").string("Pedroza"))
+                .andExpect(xpath("/MessageDto/user/email").string("luis.pedroza@example.com"));
+    }
+
+    @Test
+    @DisplayName("Devuelve los campos del XML en el orden esperado")
+    void returnsUserResponseEntityFieldsInOrder() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).param("format", "xml"))
+                .andExpect(status().isOk())
+                .andExpect(xpath("/MessageDto/message/following-sibling::user/following-sibling::timestamp").exists())
+                .andExpect(xpath("/MessageDto/user/name/following-sibling::lastname/following-sibling::email").exists());
+    }
+
+    @Test
+    @DisplayName("Responde en JSON con format=json, aunque la cabecera Accept pida XML")
+    void formatParameterTakesPrecedenceOverAcceptHeader() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL)
+                        .param("format", "json")
+                        .accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Hola, Luis Pedroza! Como estas?"))
+                .andExpect(jsonPath("$.user.name").value("Luis"));
+    }
+
+    @Test
+    @DisplayName("Usa la cabecera Accept cuando no se envía format")
+    void usesAcceptHeaderWhenFormatIsMissing() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).accept(MediaType.APPLICATION_XML))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML));
+    }
+
+    @Test
+    @DisplayName("Responde en JSON cuando no se indica ningún formato")
+    void returnsJsonByDefault() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON));
+    }
+
+    @Test
+    @DisplayName("Responde 406 si el endpoint solo produce JSON y se pide XML")
+    void rejectsXmlWhenEndpointOnlyProducesJson() throws Exception {
+        mockMvc.perform(get(GREETING_USER_DTO_URL).param("format", "xml"))
+                .andExpect(status().isNotAcceptable());
     }
 
     @Test

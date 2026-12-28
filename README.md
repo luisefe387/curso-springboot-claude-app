@@ -13,6 +13,7 @@ Incluye un endpoint de saludo, documentación interactiva con Swagger UI, monito
 | Spring Web MVC | Gestionada por Spring Boot | API REST |
 | Spring Boot Actuator | Gestionada por Spring Boot | Estado y métricas de la aplicación |
 | Spring Boot DevTools | Gestionada por Spring Boot | Reinicio automático en desarrollo |
+| Jackson XML | Gestionada por Spring Boot | Respuestas en XML |
 | SpringDoc OpenAPI | 3.2.1 | Documentación y Swagger UI |
 | Maven | Wrapper incluido | Compilación y dependencias |
 
@@ -97,6 +98,25 @@ curl "http://localhost:8080/api/v1/greeting/user?name=Ana&lastname=Gomez&email=a
 `GET /api/v1/greeting/user-dto`
 
 Recibe los mismos parámetros y devuelve la misma estructura que `/api/v1/greeting/user`, pero con records inmutables en lugar de `Map`: `MessageDto` para la respuesta y `UserDto` para el usuario. Sus valores por defecto son `Luis`, `Pedroza` y `luis.pedroza@example.com`.
+
+### Saludo a un usuario con ResponseEntity
+
+`GET /api/v1/greeting/user-response-entity`
+
+Recibe los mismos parámetros que `/api/v1/greeting/user-dto`, pero devuelve un `ResponseEntity<MessageDto>` y puede responder en JSON o en XML.
+
+### Elegir el formato de la respuesta
+
+Agrega el parámetro `format` a la URL:
+
+```bash
+curl "http://localhost:8080/api/v1/greeting/user-response-entity?format=json"
+curl "http://localhost:8080/api/v1/greeting/user-response-entity?format=xml"
+```
+
+Sin `format` se usa la cabecera `Accept`; si tampoco indica un formato, la respuesta es JSON. Los navegadores piden XML en esa cabecera.
+
+También funciona en `/api/v1/greeting`. Los endpoints `/api/v1/greeting/user` y `/api/v1/greeting/user-dto` solo producen JSON y responden 406 con `format=xml`.
 
 ## Documentación y monitoreo
 

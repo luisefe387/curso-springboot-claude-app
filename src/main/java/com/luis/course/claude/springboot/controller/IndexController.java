@@ -62,4 +62,18 @@ public class IndexController {
         String message = "Hola, " + user.name() + " " + user.lastname() + "! Como estas?";
         return new MessageDto(message, user, LocalDateTime.now());
     }
+
+    @GetMapping(value = "/greeting/user-response-entity")
+    @Operation(summary = "Saludo a un usuario con ResponseEntity", description = "Devuelve un MessageDto con el saludo y los datos del usuario, envuelto en un ResponseEntity")
+    public ResponseEntity<MessageDto> helloUserResponseEntity(
+            @RequestParam(defaultValue = "Luis") String name,
+            @RequestParam(defaultValue = "Pedroza") String lastname,
+            @RequestParam(defaultValue = "luis.pedroza@example.com") String email) {
+        UserDto user = new UserDto(name, lastname, email);
+        String message = "Hola, " + user.name() + " " + user.lastname() + "! Como estas?";
+        MessageDto body = new MessageDto(message, user, LocalDateTime.now());
+        return ResponseEntity.status(HttpStatus.OK)
+        // .header("Content-Type", "application/json;charset=UTF-8")
+        .body(body);
+    }
 }
