@@ -1,13 +1,18 @@
 package com.luis.course.claude.springboot.controller;
 
+import com.luis.course.claude.springboot.model.HeadersDto;
 import com.luis.course.claude.springboot.model.MessageDto;
 import com.luis.course.claude.springboot.model.UserDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -23,6 +28,8 @@ import java.util.concurrent.ThreadLocalRandom;
 @RequestMapping("/api/v1")
 @Tag(name = "Hello", description = "Endpoint de ejemplo para probar Swagger UI")
 public class IndexController {
+
+    private static final Logger log = LoggerFactory.getLogger(IndexController.class);
 
     private static final List<String> COLORS = List.of("red", "green", "blue", "yellow", "orange", "purple", "pink", "black");
 
@@ -77,15 +84,30 @@ public class IndexController {
     public ResponseEntity<MessageDto> helloUserResponseEntity(
             @RequestParam(defaultValue = "Luis") String name,
             @RequestParam(defaultValue = "Pedroza") String lastname,
-            @RequestParam(defaultValue = "luis.pedroza@example.com") String email) {
+            @RequestParam(defaultValue = "luis.pedroza@example.com") String email,
+            @RequestHeader(value = "X-Username", required = true, defaultValue = "Anonymous") String username,
+            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = true) String authorization) {
+        // El valor de Authorization es una credencial: solo se registra si llegó.
+        log.info("Cabeceras recibidas: X-Username={}, Authorization presente={}", username, authorization != null);
+
         UserDto user = new UserDto(name, lastname, email);
         String message = "Hola, " + user.name() + " " + user.lastname() + "! Como estas?";
-        MessageDto body = new MessageDto(message, user, LocalDateTime.now());
+        HeadersDto headers = new HeadersDto(username, authorization);
+        MessageDto body = new MessageDto(message, user, headers, LocalDateTime.now());
         String color = COLORS.get(ThreadLocalRandom.current().nextInt(COLORS.size()));
         return ResponseEntity.status(HttpStatus.OK)
         // .header("Content-Type", "application/json;charset=UTF-8")
         .header("X-Color", color)
         .header("X-Token", "Bearer " + SAMPLE_JWT)
         .body(body);
+    }
+
+    @GetMapping("/greeting/param")
+    @Operation(summary = "Saludo con parámetro", description = "Saluda por el nombre recibido en el query string")
+    public Map<String, Object> helloParam(@RequestParam (defaultValue = "Mundo") String name) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Hola, " + name + "! Como estas?");
+        response.put("name", name);
+        return response;
     }
 }

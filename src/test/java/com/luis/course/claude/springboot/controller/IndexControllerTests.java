@@ -2,18 +2,25 @@ package com.luis.course.claude.springboot.controller;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.oneOf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -29,9 +36,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
+@ExtendWith(OutputCaptureExtension.class)
 class IndexControllerTests {
 
     private static final String GREETING_URL = "/api/v1/greeting";
+    private static final String GREETING_PARAM_URL = "/api/v1/greeting/param";
     private static final String GREETING_USER_URL = "/api/v1/greeting/user";
     private static final String GREETING_USER_DTO_URL = "/api/v1/greeting/user-dto";
     private static final String GREETING_USER_RESPONSE_ENTITY_URL = "/api/v1/greeting/user-response-entity";
@@ -142,7 +151,7 @@ class IndexControllerTests {
     @Test
     @DisplayName("Saluda en XML con ResponseEntity usando los datos recibidos")
     void greetsUserResponseEntityWithGivenData() throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL)
+        mockMvc.perform(getAuthorized(GREETING_USER_RESPONSE_ENTITY_URL)
                         .param("format", "xml")
                         .param("name", "Ana")
                         .param("lastname", "Gómez")
@@ -159,7 +168,7 @@ class IndexControllerTests {
     @Test
     @DisplayName("Usa los datos de ejemplo en XML cuando no se envía el usuario")
     void usesDefaultUserResponseEntityWhenMissing() throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).param("format", "xml"))
+        mockMvc.perform(getAuthorized(GREETING_USER_RESPONSE_ENTITY_URL).param("format", "xml"))
                 .andExpect(status().isOk())
                 .andExpect(xpath("/MessageDto/message").string("Hola, Luis Pedroza! Como estas?"))
                 .andExpect(xpath("/MessageDto/user/name").string("Luis"))
@@ -170,17 +179,67 @@ class IndexControllerTests {
     @Test
     @DisplayName("Devuelve los campos del XML en el orden esperado")
     void returnsUserResponseEntityFieldsInOrder() throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).param("format", "xml"))
+        mockMvc.perform(getAuthorized(GREETING_USER_RESPONSE_ENTITY_URL).param("format", "xml"))
                 .andExpect(status().isOk())
                 .andExpect(xpath("/MessageDto/message/following-sibling::user/following-sibling::timestamp").exists())
                 .andExpect(xpath("/MessageDto/user/name/following-sibling::lastname/following-sibling::email").exists());
+    }
+
+    @Test
+    @DisplayName("Devuelve X-Username y Authorization en JSON sin registrar el token")
+    void receivesRequestHeaders(CapturedOutput output) throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL)
+                        .header("X-Username", "luis")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer token-de-prueba"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.headers.username").value("luis"))
+                .andExpect(jsonPath("$.headers.authorization").value("Bearer token-de-prueba"));
+
+        assertThat(output)
+                .contains("X-Username=luis, Authorization presente=true")
+                .doesNotContain("token-de-prueba");
+    }
+
+    @Test
+    @DisplayName("Usa 'Anonymous' cuando no llega X-Username")
+    void usesDefaultUsernameWhenMissing() throws Exception {
+        mockMvc.perform(getAuthorized(GREETING_USER_RESPONSE_ENTITY_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.headers.username").value("Anonymous"));
+    }
+
+    @Test
+    @DisplayName("Responde 400 cuando falta Authorization")
+    void rejectsMissingAuthorization() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).header("X-Username", "luis"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Devuelve las cabeceras de la petición en XML")
+    void returnsRequestHeadersInXml() throws Exception {
+        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL)
+                        .param("format", "xml")
+                        .header("X-Username", "luis")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer token-de-prueba"))
+                .andExpect(status().isOk())
+                .andExpect(xpath("/MessageDto/headers/username").string("luis"))
+                .andExpect(xpath("/MessageDto/headers/authorization").string("Bearer token-de-prueba"));
+    }
+
+    @Test
+    @DisplayName("El saludo con DTO no incluye el campo headers")
+    void userDtoOmitsHeaders() throws Exception {
+        mockMvc.perform(get(GREETING_USER_DTO_URL).header("X-Username", "luis"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").value(not(hasKey("headers"))));
     }
 
     @ParameterizedTest(name = "format={0}")
     @ValueSource(strings = {"json", "xml"})
     @DisplayName("Incluye las cabeceras X-Color y X-Token en ambos formatos")
     void includesCustomHeaders(String format) throws Exception {
-        mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).param("format", format))
+        mockMvc.perform(getAuthorized(GREETING_USER_RESPONSE_ENTITY_URL).param("format", format))
                 .andExpect(status().isOk())
                 .andExpect(header().string("X-Color",
                         is(oneOf("red", "green", "blue", "yellow", "orange", "purple", "pink", "black"))))
@@ -192,42 +251,42 @@ class IndexControllerTests {
     @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
     @DisplayName("format=json responde en JSON, aunque Accept pida XML")
     void returnsJsonWhenFormatIsJson(String url) throws Exception {
-        expectJson(mockMvc.perform(get(url).param("format", "json").accept(MediaType.APPLICATION_XML)));
+        expectJson(mockMvc.perform(getAuthorized(url).param("format", "json").accept(MediaType.APPLICATION_XML)));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
     @DisplayName("format=xml responde en XML, aunque Accept pida JSON")
     void returnsXmlWhenFormatIsXml(String url) throws Exception {
-        expectXml(mockMvc.perform(get(url).param("format", "xml").accept(MediaType.APPLICATION_JSON)));
+        expectXml(mockMvc.perform(getAuthorized(url).param("format", "xml").accept(MediaType.APPLICATION_JSON)));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
     @DisplayName("Sin format, Accept: application/json responde en JSON")
     void returnsJsonWhenAcceptIsJson(String url) throws Exception {
-        expectJson(mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON)));
+        expectJson(mockMvc.perform(getAuthorized(url).accept(MediaType.APPLICATION_JSON)));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
     @DisplayName("Sin format, Accept: application/xml responde en XML")
     void returnsXmlWhenAcceptIsXml(String url) throws Exception {
-        expectXml(mockMvc.perform(get(url).accept(MediaType.APPLICATION_XML)));
+        expectXml(mockMvc.perform(getAuthorized(url).accept(MediaType.APPLICATION_XML)));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
     @DisplayName("Sin format ni Accept responde en JSON")
     void returnsJsonByDefault(String url) throws Exception {
-        expectJson(mockMvc.perform(get(url)));
+        expectJson(mockMvc.perform(getAuthorized(url)));
     }
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {GREETING_URL, GREETING_USER_URL, GREETING_USER_DTO_URL, GREETING_USER_RESPONSE_ENTITY_URL})
     @DisplayName("Responde 406 con un formato desconocido")
     void rejectsUnknownFormat(String url) throws Exception {
-        mockMvc.perform(get(url).param("format", "pdf"))
+        mockMvc.perform(getAuthorized(url).param("format", "pdf"))
                 .andExpect(status().isNotAcceptable());
     }
 
@@ -254,6 +313,25 @@ class IndexControllerTests {
     }
 
     @Test
+    @DisplayName("Saluda por el nombre recibido en el query string")
+    void greetsWithParam() throws Exception {
+        mockMvc.perform(get(GREETING_PARAM_URL + "?name=Ana"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Hola, Ana! Como estas?"))
+                .andExpect(jsonPath("$.name").value("Ana"));
+    }
+
+    @Test
+    @DisplayName("Usa 'Mundo' cuando falta el nombre en el query string")
+    void usesDefaultParamWhenMissing() throws Exception {
+        mockMvc.perform(get(GREETING_PARAM_URL))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Hola, Mundo! Como estas?"))
+                .andExpect(jsonPath("$.name").value("Mundo"));
+    }
+
+    @Test
     @DisplayName("Rechaza los métodos HTTP no permitidos")
     void rejectsUnsupportedMethod() throws Exception {
         mockMvc.perform(post(GREETING_URL))
@@ -267,8 +345,13 @@ class IndexControllerTests {
                 .andExpect(status().isNotFound());
     }
 
+    /** Petición con Authorization, obligatoria en user-response-entity; los demás endpoints la ignoran. */
+    private static MockHttpServletRequestBuilder getAuthorized(String url) {
+        return get(url).header(HttpHeaders.AUTHORIZATION, "Bearer token-de-prueba");
+    }
+
     private static MockHttpServletRequestBuilder getAnaGomez(String url) {
-        return get(url)
+        return getAuthorized(url)
                 .param("name", "Ana")
                 .param("lastname", "Gómez")
                 .param("email", "ana.gomez@example.com");

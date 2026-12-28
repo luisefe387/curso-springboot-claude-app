@@ -110,10 +110,54 @@ Recibe los mismos parámetros que `/api/v1/greeting/user-dto`, pero el método d
 | `X-Color` | Un color al azar en cada petición, por ejemplo `blue` |
 | `X-Token` | `Bearer` seguido de un JWT público de ejemplo, sin validez como credencial |
 
-Para ver las cabeceras, usa `curl -i`:
+También recibe dos cabeceras en la petición:
+
+| Cabecera | Obligatoria | Uso |
+| --- | --- | --- |
+| `X-Username` | No; por defecto `Anonymous` | Nombre de usuario; también se escribe en el log |
+| `Authorization` | Sí; si falta, responde 400 | Credencial, por ejemplo `Bearer <token>`; el log solo indica si llegó y el token no se valida |
+
+Para enviarlas y ver las de la respuesta:
 
 ```bash
-curl -i "http://localhost:8080/api/v1/greeting/user-response-entity"
+curl -i -H "X-Username: luis" -H "Authorization: Bearer mi-token" "http://localhost:8080/api/v1/greeting/user-response-entity"
+```
+
+La respuesta incluye las cabeceras recibidas en `headers`:
+
+```json
+{
+  "message": "Hola, Luis Pedroza! Como estas?",
+  "user": {
+    "name": "Luis",
+    "lastname": "Pedroza",
+    "email": "luis.pedroza@example.com"
+  },
+  "headers": {
+    "username": "luis",
+    "authorization": "Bearer mi-token"
+  },
+  "timestamp": "2026-12-28T17:00:00.1234567"
+}
+```
+
+Devolver `Authorization` solo sirve como ejemplo: en una aplicación real no se debe incluir una credencial en la respuesta.
+
+### Saludo con parámetro
+
+`GET /api/v1/greeting/param`
+
+Recibe `name` en el query string (por defecto, `Mundo`) y devuelve un `Map`. A diferencia de `/api/v1/greeting`, la respuesta no incluye `timestamp`.
+
+```bash
+curl "http://localhost:8080/api/v1/greeting/param?name=Ana"
+```
+
+```json
+{
+  "message": "Hola, Ana! Como estas?",
+  "name": "Ana"
+}
 ```
 
 ### Elegir el formato de la respuesta
@@ -121,8 +165,8 @@ curl -i "http://localhost:8080/api/v1/greeting/user-response-entity"
 Agrega el parámetro `format` a la URL:
 
 ```bash
-curl "http://localhost:8080/api/v1/greeting/user-response-entity?format=json"
-curl "http://localhost:8080/api/v1/greeting/user-response-entity?format=xml"
+curl -H "Authorization: Bearer mi-token" "http://localhost:8080/api/v1/greeting/user-response-entity?format=json"
+curl -H "Authorization: Bearer mi-token" "http://localhost:8080/api/v1/greeting/user-response-entity?format=xml"
 ```
 
 Sin `format` se usa la cabecera `Accept`; si tampoco indica un formato, la respuesta es JSON. Los navegadores piden XML en esa cabecera.
