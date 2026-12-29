@@ -1,5 +1,6 @@
 package com.luis.course.claude.springboot.controller;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,12 +44,15 @@ class IndexControllerTests {
 
     private static final String GREETING_URL = "/api/v1/greeting";
     private static final String GREETING_PARAM_URL = "/api/v1/greeting/param";
+    private static final String PRODUCTS_URL = "/api/v1/products";
     private static final String PRODUCT_URL = "/api/v1/products/{id}";
     private static final String PRODUCT_CODE_URL = "/api/v1/code/{code}";
     private static final String HELLO_URL = "/api/v1/hello/{name}/{age}";
     private static final String GREETING_USER_URL = "/api/v1/greeting/user";
     private static final String GREETING_USER_DTO_URL = "/api/v1/greeting/user-dto";
     private static final String GREETING_USER_RESPONSE_ENTITY_URL = "/api/v1/greeting/user-response-entity";
+
+    private static final String UUID_PATTERN = "[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
 
     @Autowired
     private MockMvc mockMvc;
@@ -477,6 +481,79 @@ class IndexControllerTests {
     }
 
     @Test
+    @DisplayName("Recibe un producto en JSON y responde 201 con un mensaje y el producto completo")
+    void createsProductFromJson() throws Exception {
+        String product = """
+                {"name": "Teclado", "price": 49.99, "quantity": 3}
+                """;
+
+        mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.message").value("Producto recibido"))
+                .andExpect(jsonPath("$.product.keys()", contains("id", "name", "price", "quantity")))
+                .andExpect(jsonPath("$.product.id").value(matchesPattern(UUID_PATTERN)))
+                .andExpect(jsonPath("$.product.name").value("Teclado"))
+                .andExpect(jsonPath("$.product.price").value(49.99))
+                .andExpect(jsonPath("$.product.quantity").value(3));
+    }
+
+    @Test
+    @DisplayName("Asigna un ID distinto a cada producto, aunque los datos sean iguales")
+    void assignsUniqueProductIds() throws Exception {
+        String product = "{\"name\": \"Teclado\", \"price\": 49.99, \"quantity\": 3}";
+
+        assertThat(createProductAndGetId(product)).isNotEqualTo(createProductAndGetId(product));
+    }
+
+    @Test
+    @DisplayName("Reemplaza el ID de producto que envía el cliente")
+    void replacesProductIdFromClient() throws Exception {
+        String clientId = "00000000-0000-0000-0000-000000000001";
+        String product = "{\"id\": \"" + clientId + "\", \"name\": \"Teclado\", \"price\": 49.99, \"quantity\": 3}";
+
+        assertThat(createProductAndGetId(product)).matches(UUID_PATTERN).isNotEqualTo(clientId);
+    }
+
+    @Test
+    @DisplayName("Acepta los valores límite del producto")
+    void acceptsBoundaryProduct() throws Exception {
+        String product = "{\"name\": \"" + "a".repeat(100) + "\", \"price\": 0.01, \"quantity\": 0}";
+
+        mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    @DisplayName("Responde 400 cuando el nombre del producto supera los 100 caracteres")
+    void rejectsProductWithLongName() throws Exception {
+        String product = "{\"name\": \"" + "a".repeat(101) + "\", \"price\": 1, \"quantity\": 1}";
+
+        mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"name\": \"debe tener como máximo 100 caracteres\"}", JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', textBlock = """
+            {}                                                | {"name": "no puede estar vacío", "price": "es obligatorio", "quantity": "es obligatorio"}
+            {"name": "  ", "price": 1, "quantity": 1}         | {"name": "no puede estar vacío"}
+            {"name": "Teclado", "price": 0, "quantity": 1}    | {"price": "debe ser mayor que 0"}
+            {"name": "Teclado", "price": 1, "quantity": -1}   | {"quantity": "debe ser como mínimo 0"}
+            {"name": "Teclado", "price": "abc", "quantity": 1} | {"price": "debe ser un número"}
+            {"name": "Teclado", "price": 1, "quantity": 3.5}  | {"quantity": "debe ser un número entero"}
+            {"name": "Teclado", "price": 1, "quantity": "abc"} | {"quantity": "debe ser un número entero"}
+            {"name": "Teclado",                               | {"body": "falta o no tiene un formato válido"}
+            ''                                                | {"body": "falta o no tiene un formato válido"}
+            """)
+    @DisplayName("Responde 400 con cada campo y su mensaje cuando el producto no es válido")
+    void rejectsInvalidProduct(String product, String expectedBody) throws Exception {
+        mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(expectedBody, JsonCompareMode.STRICT));
+    }
+
+    @Test
     @DisplayName("Rechaza los métodos HTTP no permitidos")
     void rejectsUnsupportedMethod() throws Exception {
         mockMvc.perform(post(GREETING_URL))
@@ -488,6 +565,13 @@ class IndexControllerTests {
     void returnsNotFoundForUnknownPath() throws Exception {
         mockMvc.perform(get("/api/v1/no-existe"))
                 .andExpect(status().isNotFound());
+    }
+
+    private String createProductAndGetId(String product) throws Exception {
+        String body = mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return JsonPath.read(body, "$.product.id");
     }
 
     /** Petición con Authorization, obligatoria en user-response-entity; los demás endpoints la ignoran. */

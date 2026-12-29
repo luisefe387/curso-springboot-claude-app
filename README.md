@@ -222,9 +222,39 @@ curl "http://localhost:8080/api/v1/hello/Luis/30"
 }
 ```
 
+### Crear producto
+
+`POST /api/v1/products`
+
+Recibe un `ProductDto` en el cuerpo de la petición y responde 201 con un `ProductResponseDto`, que contiene un mensaje y el producto completo. El servidor asigna a cada producto un `id` único (UUID); no hace falta enviarlo y, si el cliente envía uno, se reemplaza. Todavía no lo guarda.
+
+| Campo | Tipo | Validación |
+| --- | --- | --- |
+| `name` | Texto | Obligatorio, no solo espacios, hasta 100 caracteres |
+| `price` | Decimal | Obligatorio, mayor que 0 |
+| `quantity` | Entero | Obligatorio, 0 o más |
+
+```bash
+curl -i -X POST "http://localhost:8080/api/v1/products" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Teclado", "price": 49.99, "quantity": 3}'
+```
+
+```json
+{
+  "message": "Producto recibido",
+  "product": {
+    "id": "3f1c2b9e-8d47-4a52-9c61-0e7b5a4d2f18",
+    "name": "Teclado",
+    "price": 49.99,
+    "quantity": 3
+  }
+}
+```
+
 ### Errores de validación
 
-Si un parámetro o una cabecera obligatoria falta o no es válido, la respuesta es un 400 que solo contiene cada nombre con su mensaje. Por ejemplo, para `/api/v1/greeting/param?name=Ana&limit=4&page=0`:
+Si un parámetro, una cabecera obligatoria o un campo del cuerpo falta o no es válido, la respuesta es un 400 que solo contiene cada nombre con su mensaje. Por ejemplo, para `/api/v1/greeting/param?name=Ana&limit=4&page=0`:
 
 ```json
 {
