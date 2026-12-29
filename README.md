@@ -13,6 +13,7 @@ Incluye un endpoint de saludo, documentación interactiva con Swagger UI, monito
 | Spring Web MVC | Gestionada por Spring Boot | API REST |
 | Spring Boot Actuator | Gestionada por Spring Boot | Estado y métricas de la aplicación |
 | Spring Boot DevTools | Gestionada por Spring Boot | Reinicio automático en desarrollo |
+| Spring Validation | Gestionada por Spring Boot | Validación de parámetros |
 | Jackson XML | Gestionada por Spring Boot | Respuestas en XML |
 | SpringDoc OpenAPI | 3.2.1 | Documentación y Swagger UI |
 | Maven | Wrapper incluido | Compilación y dependencias |
@@ -147,18 +148,42 @@ Devolver `Authorization` solo sirve como ejemplo: en una aplicación real no se 
 
 `GET /api/v1/greeting/param`
 
-Recibe `name` en el query string (por defecto, `Mundo`) y devuelve un `Map`. A diferencia de `/api/v1/greeting`, la respuesta no incluye `timestamp`.
+Devuelve un `Map` con el saludo, los parámetros recibidos y la fecha y hora actuales.
+
+| Parámetro | Tipo | Obligatorio | Validación |
+| --- | --- | --- | --- |
+| `name` | query | Sí | De 4 a 14 caracteres; no puede tener solo espacios |
+| `limit` | query (entero) | Sí | De 5 a 50 |
+| `page` | query (entero) | Sí | 0 o más |
+
+Si falta alguno o no es válido, responde 400. Todavía no hay datos que paginar: solo se devuelven en la respuesta.
 
 ```bash
-curl "http://localhost:8080/api/v1/greeting/param?name=Ana"
+curl "http://localhost:8080/api/v1/greeting/param?name=Luis&limit=25&page=3"
 ```
 
 ```json
 {
-  "message": "Hola, Ana! Como estas?",
-  "name": "Ana"
+  "message": "Hola, Luis! Como estas?",
+  "name": "Luis",
+  "limit": 25,
+  "page": 3,
+  "date": "2026-12-28T21:40:00.1234567"
 }
 ```
+
+### Errores de validación
+
+Si un parámetro o una cabecera obligatoria falta o no es válido, la respuesta es un 400 que solo contiene cada nombre con su mensaje. Por ejemplo, para `/api/v1/greeting/param?name=Ana&limit=4&page=0`:
+
+```json
+{
+  "name": "debe tener entre 4 y 14 caracteres",
+  "limit": "debe ser como mínimo 5"
+}
+```
+
+Si falta un parámetro o no tiene el tipo correcto, solo se informa el primero.
 
 ### Elegir el formato de la respuesta
 

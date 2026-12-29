@@ -4,6 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -12,6 +13,7 @@ import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -212,7 +214,8 @@ class IndexControllerTests {
     @DisplayName("Responde 400 cuando falta Authorization")
     void rejectsMissingAuthorization() throws Exception {
         mockMvc.perform(get(GREETING_USER_RESPONSE_ENTITY_URL).header("X-Username", "luis"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"Authorization\": \"es obligatorio\"}", JsonCompareMode.STRICT));
     }
 
     @Test
@@ -313,22 +316,65 @@ class IndexControllerTests {
     }
 
     @Test
-    @DisplayName("Saluda por el nombre recibido en el query string")
+    @DisplayName("Saluda por el nombre recibido y devuelve limit, page y date")
     void greetsWithParam() throws Exception {
-        mockMvc.perform(get(GREETING_PARAM_URL + "?name=Ana"))
+        mockMvc.perform(get(GREETING_PARAM_URL + "?name=Luis&limit=25&page=3"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.message").value("Hola, Ana! Como estas?"))
-                .andExpect(jsonPath("$.name").value("Ana"));
+                .andExpect(jsonPath("$.message").value("Hola, Luis! Como estas?"))
+                .andExpect(jsonPath("$.name").value("Luis"))
+                .andExpect(jsonPath("$.limit").value(25))
+                .andExpect(jsonPath("$.page").value(3))
+                .andExpect(jsonPath("$.date").isNotEmpty());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"?name=Luis&limit=5&page=0", "?name=Luis&limit=50&page=0",
+            "?name=Juan Sebastian&limit=10&page=0"})
+    @DisplayName("Acepta los valores límite de name, limit y page")
+    void acceptsBoundaryParams(String query) throws Exception {
+        mockMvc.perform(get(GREETING_PARAM_URL + query))
+                .andExpect(status().isOk());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "?name=Ana&limit=10&page=0", "?name=Juan Sebastiano&limit=10&page=0",
+            "?limit=10&page=0", "?name=&limit=10&page=0", "?name=     &limit=10&page=0",
+            "?name=Luis&page=0", "?name=Luis&limit=4&page=0", "?name=Luis&limit=51&page=0", "?name=Luis&limit=abc&page=0",
+            "?name=Luis&limit=10", "?name=Luis&limit=10&page=-1", "?name=Luis&limit=10&page=abc"})
+    @DisplayName("Responde 400 cuando name, limit o page faltan o no son válidos")
+    void rejectsInvalidParams(String query) throws Exception {
+        mockMvc.perform(get(GREETING_PARAM_URL + query))
+                .andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', textBlock = """
+            ?name=Ana&limit=10&page=0    | {"name": "debe tener entre 4 y 14 caracteres"}
+            ?name=     &limit=10&page=0  | {"name": "no puede estar vacío"}
+            ?name=&limit=10&page=0       | {"name": "debe tener entre 4 y 14 caracteres; no puede estar vacío"}
+            ?name=Luis&limit=4&page=0    | {"limit": "debe ser como mínimo 5"}
+            ?name=Luis&limit=51&page=0   | {"limit": "debe ser como máximo 50"}
+            ?name=Luis&limit=10&page=-1  | {"page": "debe ser como mínimo 0"}
+            ?name=Luis&limit=abc&page=0  | {"limit": "debe ser un número entero"}
+            ?limit=10&page=0             | {"name": "es obligatorio"}
+            ?name=Ana&limit=4&page=-1    | {"name": "debe tener entre 4 y 14 caracteres", "limit": "debe ser como mínimo 5", "page": "debe ser como mínimo 0"}
+            """)
+    @DisplayName("El error 400 solo contiene cada parámetro con su mensaje")
+    void returnsOnlyParameterMessages(String query, String expectedBody) throws Exception {
+        mockMvc.perform(get(GREETING_PARAM_URL + query))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(expectedBody, JsonCompareMode.STRICT));
     }
 
     @Test
-    @DisplayName("Usa 'Mundo' cuando falta el nombre en el query string")
-    void usesDefaultParamWhenMissing() throws Exception {
-        mockMvc.perform(get(GREETING_PARAM_URL))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.message").value("Hola, Mundo! Como estas?"))
-                .andExpect(jsonPath("$.name").value("Mundo"));
+    @DisplayName("El error 400 también se puede pedir en XML")
+    void returnsParameterMessagesInXml() throws Exception {
+        mockMvc.perform(get(GREETING_PARAM_URL + "?name=Luis&limit=4&page=0&format=xml"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
+                .andExpect(xpath("/Map/limit").string("debe ser como mínimo 5"));
     }
 
     @Test

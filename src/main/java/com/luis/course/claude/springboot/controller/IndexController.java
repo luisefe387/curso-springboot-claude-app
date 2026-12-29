@@ -5,6 +5,11 @@ import com.luis.course.claude.springboot.model.MessageDto;
 import com.luis.course.claude.springboot.model.UserDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
@@ -103,11 +108,22 @@ public class IndexController {
     }
 
     @GetMapping("/greeting/param")
-    @Operation(summary = "Saludo con parámetro", description = "Saluda por el nombre recibido en el query string")
-    public Map<String, Object> helloParam(@RequestParam (defaultValue = "Mundo") String name) {
+    @Operation(summary = "Saludo con parámetro", description = "Saluda por el nombre recibido en el query string (de 4 a 14 caracteres) y devuelve también limit (de 5 a 50), page (desde 0) y la fecha y hora actuales. Los tres parámetros son obligatorios")
+    public Map<String, Object> helloParam(
+            @RequestParam
+            @NotBlank(message = "no puede estar vacío")
+            @Size(min = 4, max = 14, message = "debe tener entre 4 y 14 caracteres") String name,
+            @RequestParam
+            @Min(value = 5, message = "debe ser como mínimo 5")
+            @Max(value = 50, message = "debe ser como máximo 50") Integer limit,
+            @RequestParam
+            @Min(value = 0, message = "debe ser como mínimo 0") Integer page) {
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("message", "Hola, " + name + "! Como estas?");
         response.put("name", name);
+        response.put("limit", limit);
+        response.put("page", page);
+        response.put("date", LocalDateTime.now());
         return response;
     }
 }
