@@ -172,6 +172,38 @@ curl "http://localhost:8080/api/v1/greeting/param?name=Luis&limit=25&page=3"
 }
 ```
 
+### Producto por ID
+
+`GET /api/v1/products/{id}`
+
+Recibe el ID en la ruta, como número entero de 1 a 45, y lo devuelve. Todavía no busca ningún producto.
+
+```bash
+curl "http://localhost:8080/api/v1/products/15"
+```
+
+```json
+{
+  "productId": 15
+}
+```
+
+### Producto por código
+
+`GET /api/v1/code/{code}`
+
+Recibe el código en la ruta, como texto de 3 a 10 caracteres, y lo devuelve. Todavía no busca ningún producto.
+
+```bash
+curl "http://localhost:8080/api/v1/code/ABC123"
+```
+
+```json
+{
+  "code": "ABC123"
+}
+```
+
 ### Errores de validación
 
 Si un parámetro o una cabecera obligatoria falta o no es válido, la respuesta es un 400 que solo contiene cada nombre con su mensaje. Por ejemplo, para `/api/v1/greeting/param?name=Ana&limit=4&page=0`:

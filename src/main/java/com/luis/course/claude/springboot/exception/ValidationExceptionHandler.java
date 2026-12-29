@@ -48,7 +48,7 @@ public class ValidationExceptionHandler {
     /** Parámetros que no se pueden convertir a su tipo, como limit=abc. */
     @ExceptionHandler
     public Map<String, String> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
-        String message = ex.getRequiredType() == Integer.class
+        String message = ex.getRequiredType() == Integer.class || ex.getRequiredType() == Long.class
                 ? "debe ser un número entero"
                 : "tiene un valor no válido";
         return Map.of(ex.getName(), message);

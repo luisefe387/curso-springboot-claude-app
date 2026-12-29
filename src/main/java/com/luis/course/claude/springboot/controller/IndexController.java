@@ -8,15 +8,19 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.properties.bind.Name;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -124,6 +128,27 @@ public class IndexController {
         response.put("limit", limit);
         response.put("page", page);
         response.put("date", LocalDateTime.now());
+        return response;
+    }
+
+    @GetMapping("/products/{id}")
+    @Operation(summary = "Producto por ID", description = "Devuelve el ID de producto recibido en la ruta (de 1 a 45)")
+    public Map<String, Object> findById(
+            @PathVariable
+            @Min(value = 1, message = "debe ser como mínimo 1")
+            @Max(value = 45, message = "debe ser como máximo 45") Long id) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("productId", id);
+        return response;
+    }
+
+    @GetMapping("/code/{code}")
+    @Operation(summary = "Producto por código", description = "Devuelve el código de producto recibido en la ruta (de 3 a 10 caracteres)")
+    public Map<String, Object> findByCode(
+            @PathVariable
+            @Size(min = 3, max = 10, message = "debe tener entre 3 y 10 caracteres") String code) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("code", code);
         return response;
     }
 }

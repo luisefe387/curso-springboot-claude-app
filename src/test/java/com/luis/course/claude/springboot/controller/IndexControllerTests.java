@@ -43,6 +43,8 @@ class IndexControllerTests {
 
     private static final String GREETING_URL = "/api/v1/greeting";
     private static final String GREETING_PARAM_URL = "/api/v1/greeting/param";
+    private static final String PRODUCT_URL = "/api/v1/products/{id}";
+    private static final String PRODUCT_CODE_URL = "/api/v1/code/{code}";
     private static final String GREETING_USER_URL = "/api/v1/greeting/user";
     private static final String GREETING_USER_DTO_URL = "/api/v1/greeting/user-dto";
     private static final String GREETING_USER_RESPONSE_ENTITY_URL = "/api/v1/greeting/user-response-entity";
@@ -375,6 +377,59 @@ class IndexControllerTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_XML))
                 .andExpect(xpath("/Map/limit").string("debe ser como mínimo 5"));
+    }
+
+    @Test
+    @DisplayName("Devuelve en JSON el ID de producto recibido en la ruta")
+    void findsProductById() throws Exception {
+        mockMvc.perform(get(PRODUCT_URL, 15))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("{\"productId\": 15}", JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(longs = {1, 45})
+    @DisplayName("Acepta los valores límite del ID de producto")
+    void acceptsBoundaryProductIds(long id) throws Exception {
+        mockMvc.perform(get(PRODUCT_URL, id))
+                .andExpect(status().isOk());
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({"0, debe ser como mínimo 1", "46, debe ser como máximo 45"})
+    @DisplayName("Responde 400 cuando el ID de producto no está entre 1 y 45")
+    void rejectsProductIdOutOfRange(long id, String message) throws Exception {
+        mockMvc.perform(get(PRODUCT_URL, id))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"id\": \"" + message + "\"}", JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @DisplayName("Responde 400 cuando el ID de producto no es un número entero")
+    void rejectsNonNumericProductId() throws Exception {
+        mockMvc.perform(get(PRODUCT_URL, "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"id\": \"debe ser un número entero\"}", JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"A12", "ABC1234567", "12345"})
+    @DisplayName("Devuelve en JSON el código de producto de 3 a 10 caracteres como texto")
+    void findsProductByCode(String code) throws Exception {
+        mockMvc.perform(get(PRODUCT_CODE_URL, code))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("{\"code\": \"" + code + "\"}", JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {"A1", "ABC12345678"})
+    @DisplayName("Responde 400 cuando el código de producto no tiene entre 3 y 10 caracteres")
+    void rejectsProductCodeWithInvalidLength(String code) throws Exception {
+        mockMvc.perform(get(PRODUCT_CODE_URL, code))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"code\": \"debe tener entre 3 y 10 caracteres\"}", JsonCompareMode.STRICT));
     }
 
     @Test
