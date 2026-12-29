@@ -1,4 +1,4 @@
-package com.luis.course.claude.springboot.controller;
+package com.luis.course.claude.springboot.exception;
 
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;

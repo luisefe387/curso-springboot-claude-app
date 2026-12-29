@@ -219,6 +219,7 @@ src/main/java/com/luis/course/claude/springboot
 ├── Application.java   Clase principal
 ├── controller/        Controladores REST
 ├── entity/            Entidades del dominio (sin clases todavía)
+├── exception/         Manejo de errores de la API
 ├── model/             Modelos y DTOs
 ├── repository/        Acceso a datos (sin clases todavía)
 └── service/           Lógica de negocio (sin clases todavía)
