@@ -499,6 +499,15 @@ class IndexControllerTests {
     }
 
     @Test
+    @DisplayName("Escribe en el log el producto recibido, en JSON y con su ID")
+    void logsReceivedProductAsJson(CapturedOutput output) throws Exception {
+        String id = createProductAndGetId("{\"name\": \"Teclado\", \"price\": 49.99, \"quantity\": 3}");
+
+        assertThat(output).contains(
+                "Producto recibido: {\"id\":\"" + id + "\",\"name\":\"Teclado\",\"price\":49.99,\"quantity\":3}");
+    }
+
+    @Test
     @DisplayName("Asigna un ID distinto a cada producto, aunque los datos sean iguales")
     void assignsUniqueProductIds() throws Exception {
         String product = "{\"name\": \"Teclado\", \"price\": 49.99, \"quantity\": 3}";
@@ -515,10 +524,11 @@ class IndexControllerTests {
         assertThat(createProductAndGetId(product)).matches(UUID_PATTERN).isNotEqualTo(clientId);
     }
 
-    @Test
+    @ParameterizedTest(name = "price={0}")
+    @ValueSource(strings = {"0.000001", "9999999999.999999"})
     @DisplayName("Acepta los valores límite del producto")
-    void acceptsBoundaryProduct() throws Exception {
-        String product = "{\"name\": \"" + "a".repeat(100) + "\", \"price\": 0.01, \"quantity\": 0}";
+    void acceptsBoundaryProduct(String price) throws Exception {
+        String product = "{\"name\": \"" + "a".repeat(100) + "\", \"price\": " + price + ", \"quantity\": 0}";
 
         mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
                 .andExpect(status().isCreated());
@@ -539,6 +549,8 @@ class IndexControllerTests {
             {}                                                | {"name": "no puede estar vacío", "price": "es obligatorio", "quantity": "es obligatorio"}
             {"name": "  ", "price": 1, "quantity": 1}         | {"name": "no puede estar vacío"}
             {"name": "Teclado", "price": 0, "quantity": 1}    | {"price": "debe ser mayor que 0"}
+            {"name": "Teclado", "price": 1.1234567, "quantity": 1} | {"price": "debe tener como máximo 10 dígitos enteros y 6 decimales"}
+            {"name": "Teclado", "price": 12345678901, "quantity": 1} | {"price": "debe tener como máximo 10 dígitos enteros y 6 decimales"}
             {"name": "Teclado", "price": 1, "quantity": -1}   | {"quantity": "debe ser como mínimo 0"}
             {"name": "Teclado", "price": "abc", "quantity": 1} | {"price": "debe ser un número"}
             {"name": "Teclado", "price": 1, "quantity": 3.5}  | {"quantity": "debe ser un número entero"}

@@ -226,12 +226,12 @@ curl "http://localhost:8080/api/v1/hello/Luis/30"
 
 `POST /api/v1/products`
 
-Recibe un `ProductDto` en el cuerpo de la petición y responde 201 con un `ProductResponseDto`, que contiene un mensaje y el producto completo. El servidor asigna a cada producto un `id` único (UUID); no hace falta enviarlo y, si el cliente envía uno, se reemplaza. Todavía no lo guarda.
+Recibe un `ProductDto` en el cuerpo de la petición y responde 201 con un `ProductResponseDto`, que contiene un mensaje y el producto completo. El servidor asigna a cada producto un `id` único (UUID); no hace falta enviarlo y, si el cliente envía uno, se reemplaza. El producto recibido se escribe en el log en JSON. Todavía no lo guarda.
 
 | Campo | Tipo | Validación |
 | --- | --- | --- |
 | `name` | Texto | Obligatorio, no solo espacios, hasta 100 caracteres |
-| `price` | Decimal | Obligatorio, mayor que 0 |
+| `price` | Decimal | Obligatorio, mayor que 0, hasta 10 dígitos enteros y 6 decimales |
 | `quantity` | Entero | Obligatorio, 0 o más |
 
 ```bash

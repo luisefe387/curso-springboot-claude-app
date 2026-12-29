@@ -180,6 +180,7 @@ public class IndexController {
     @ApiResponse(responseCode = "201", description = "Producto recibido")
     public ResponseEntity<ProductResponseDto> createProduct(@Valid @RequestBody ProductDto product) {
         ProductDto newProduct = new ProductDto(UUID.randomUUID(), product.name(), product.price(), product.quantity());
+        log.info("Producto recibido: {}", newProduct);
         ProductResponseDto body = new ProductResponseDto("Producto recibido", newProduct);
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
