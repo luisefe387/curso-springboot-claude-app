@@ -151,4 +151,20 @@ public class IndexController {
         response.put("code", code);
         return response;
     }
+
+    @GetMapping("/hello/{name}/{age}")
+    @Operation(summary = "Saludo con nombre y edad", description = "Saluda con el nombre (de 3 a 18 caracteres) y la edad (de 0 a 110) recibidos en la ruta")
+    public Map<String, Object> helloPath(
+            @PathVariable
+            @NotBlank(message = "no puede estar vacío")
+            @Size(min = 3, max = 18, message = "debe tener entre 3 y 18 caracteres") String name,
+            @PathVariable
+            @Min(value = 0, message = "debe ser como mínimo 0")
+            @Max(value = 110, message = "debe ser como máximo 110") Integer age) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Hola, " + name + "! Tienes " + age + " años.");
+        response.put("name", name);
+        response.put("age", age);
+        return response;
+    }
 }

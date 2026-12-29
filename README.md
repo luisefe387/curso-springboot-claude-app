@@ -204,6 +204,24 @@ curl "http://localhost:8080/api/v1/code/ABC123"
 }
 ```
 
+### Saludo con nombre y edad
+
+`GET /api/v1/hello/{name}/{age}`
+
+Recibe en la ruta el nombre, de 3 a 18 caracteres y no solo espacios, y la edad, un número entero de 0 a 110.
+
+```bash
+curl "http://localhost:8080/api/v1/hello/Luis/30"
+```
+
+```json
+{
+  "message": "Hola, Luis! Tienes 30 años.",
+  "name": "Luis",
+  "age": 30
+}
+```
+
 ### Errores de validación
 
 Si un parámetro o una cabecera obligatoria falta o no es válido, la respuesta es un 400 que solo contiene cada nombre con su mensaje. Por ejemplo, para `/api/v1/greeting/param?name=Ana&limit=4&page=0`:

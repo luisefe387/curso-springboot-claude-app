@@ -45,6 +45,7 @@ class IndexControllerTests {
     private static final String GREETING_PARAM_URL = "/api/v1/greeting/param";
     private static final String PRODUCT_URL = "/api/v1/products/{id}";
     private static final String PRODUCT_CODE_URL = "/api/v1/code/{code}";
+    private static final String HELLO_URL = "/api/v1/hello/{name}/{age}";
     private static final String GREETING_USER_URL = "/api/v1/greeting/user";
     private static final String GREETING_USER_DTO_URL = "/api/v1/greeting/user-dto";
     private static final String GREETING_USER_RESPONSE_ENTITY_URL = "/api/v1/greeting/user-response-entity";
@@ -430,6 +431,49 @@ class IndexControllerTests {
         mockMvc.perform(get(PRODUCT_CODE_URL, code))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().json("{\"code\": \"debe tener entre 3 y 10 caracteres\"}", JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @DisplayName("Saluda con el nombre y la edad recibidos en la ruta")
+    void greetsWithPathVariables() throws Exception {
+        mockMvc.perform(get(HELLO_URL, "José", 30))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json("""
+                        {"message": "Hola, José! Tienes 30 años.", "name": "José", "age": 30}
+                        """, JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}, {1}")
+    @CsvSource({"Ana, 0", "Maria Jose Ramirez, 110"})
+    @DisplayName("Acepta los valores límite del nombre y la edad de la ruta")
+    void acceptsBoundaryPathVariables(String name, int age) throws Exception {
+        mockMvc.perform(get(HELLO_URL, name, age))
+                .andExpect(status().isOk());
+    }
+
+    @ParameterizedTest(name = "[{0}], {1}")
+    @CsvSource(delimiter = '|', textBlock = """
+            Al                  | 30  | {"name": "debe tener entre 3 y 18 caracteres"}
+            Maria Jose Gonzalez | 30  | {"name": "debe tener entre 3 y 18 caracteres"}
+            '    '              | 30  | {"name": "no puede estar vacío"}
+            Luis                | -1  | {"age": "debe ser como mínimo 0"}
+            Luis                | 111 | {"age": "debe ser como máximo 110"}
+            Al                  | 111 | {"name": "debe tener entre 3 y 18 caracteres", "age": "debe ser como máximo 110"}
+            """)
+    @DisplayName("Responde 400 cuando el nombre o la edad de la ruta no son válidos")
+    void rejectsInvalidPathVariables(String name, int age, String expectedBody) throws Exception {
+        mockMvc.perform(get(HELLO_URL, name, age))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(expectedBody, JsonCompareMode.STRICT));
+    }
+
+    @Test
+    @DisplayName("Responde 400 cuando la edad de la ruta no es un número entero")
+    void rejectsNonNumericAge() throws Exception {
+        mockMvc.perform(get(HELLO_URL, "Luis", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"age\": \"debe ser un número entero\"}", JsonCompareMode.STRICT));
     }
 
     @Test
