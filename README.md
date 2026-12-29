@@ -230,9 +230,9 @@ Recibe un `ProductDto` en el cuerpo de la petición y responde 201 con un `Produ
 
 | Campo | Tipo | Validación |
 | --- | --- | --- |
-| `name` | Texto | Obligatorio, no solo espacios, hasta 100 caracteres |
-| `price` | Decimal | Obligatorio, mayor que 0, hasta 10 dígitos enteros y 6 decimales |
-| `quantity` | Entero | Obligatorio, 0 o más |
+| `name` | Texto | Obligatorio, no solo espacios, de 4 a 40 caracteres |
+| `price` | Decimal | Obligatorio, mayor que 2, hasta 10 dígitos enteros y 6 decimales |
+| `quantity` | Entero | Obligatorio, mayor que 1 |
 
 ```bash
 curl -i -X POST "http://localhost:8080/api/v1/products" \

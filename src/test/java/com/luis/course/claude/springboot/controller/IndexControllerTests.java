@@ -524,39 +524,34 @@ class IndexControllerTests {
         assertThat(createProductAndGetId(product)).matches(UUID_PATTERN).isNotEqualTo(clientId);
     }
 
-    @ParameterizedTest(name = "price={0}")
-    @ValueSource(strings = {"0.000001", "9999999999.999999"})
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "{\"name\": \"Mesa\", \"price\": 2.000001, \"quantity\": 2}",
+            "{\"name\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\", \"price\": 9999999999.999999, \"quantity\": 2}"})
     @DisplayName("Acepta los valores límite del producto")
-    void acceptsBoundaryProduct(String price) throws Exception {
-        String product = "{\"name\": \"" + "a".repeat(100) + "\", \"price\": " + price + ", \"quantity\": 0}";
-
+    void acceptsBoundaryProduct(String product) throws Exception {
         mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
                 .andExpect(status().isCreated());
     }
 
-    @Test
-    @DisplayName("Responde 400 cuando el nombre del producto supera los 100 caracteres")
-    void rejectsProductWithLongName() throws Exception {
-        String product = "{\"name\": \"" + "a".repeat(101) + "\", \"price\": 1, \"quantity\": 1}";
-
-        mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
-                .andExpect(status().isBadRequest())
-                .andExpect(content().json("{\"name\": \"debe tener como máximo 100 caracteres\"}", JsonCompareMode.STRICT));
-    }
-
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', textBlock = """
-            {}                                                | {"name": "no puede estar vacío", "price": "es obligatorio", "quantity": "es obligatorio"}
-            {"name": "  ", "price": 1, "quantity": 1}         | {"name": "no puede estar vacío"}
-            {"name": "Teclado", "price": 0, "quantity": 1}    | {"price": "debe ser mayor que 0"}
-            {"name": "Teclado", "price": 1.1234567, "quantity": 1} | {"price": "debe tener como máximo 10 dígitos enteros y 6 decimales"}
-            {"name": "Teclado", "price": 12345678901, "quantity": 1} | {"price": "debe tener como máximo 10 dígitos enteros y 6 decimales"}
-            {"name": "Teclado", "price": 1, "quantity": -1}   | {"quantity": "debe ser como mínimo 0"}
-            {"name": "Teclado", "price": "abc", "quantity": 1} | {"price": "debe ser un número"}
-            {"name": "Teclado", "price": 1, "quantity": 3.5}  | {"quantity": "debe ser un número entero"}
-            {"name": "Teclado", "price": 1, "quantity": "abc"} | {"quantity": "debe ser un número entero"}
-            {"name": "Teclado",                               | {"body": "falta o no tiene un formato válido"}
-            ''                                                | {"body": "falta o no tiene un formato válido"}
+            {"name": "     ", "price": 3, "quantity": 2}             | {"name": "no puede estar vacío"}
+            {"price": 3, "quantity": 2}                              | {"name": "no puede estar vacío"}
+            {"name": "Sol", "price": 3, "quantity": 2}               | {"name": "debe tener entre 4 y 40 caracteres"}
+            {"name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "price": 3, "quantity": 2}     | {"name": "debe tener entre 4 y 40 caracteres"}
+            {"name": "Teclado", "quantity": 2}                       | {"price": "es obligatorio"}
+            {"name": "Teclado", "price": 2, "quantity": 2}           | {"price": "debe ser mayor que 2"}
+            {"name": "Teclado", "price": 3.1234567, "quantity": 2}   | {"price": "debe tener como máximo 10 dígitos enteros y 6 decimales"}
+            {"name": "Teclado", "price": 12345678901, "quantity": 2} | {"price": "debe tener como máximo 10 dígitos enteros y 6 decimales"}
+            {"name": "Teclado", "price": "abc", "quantity": 2}       | {"price": "debe ser un número"}
+            {"name": "Teclado", "price": 3}                          | {"quantity": "es obligatorio"}
+            {"name": "Teclado", "price": 3, "quantity": 1}           | {"quantity": "debe ser mayor que 1"}
+            {"name": "Teclado", "price": 3, "quantity": 3.5}         | {"quantity": "debe ser un número entero"}
+            {"name": "Teclado", "price": 3, "quantity": "abc"}       | {"quantity": "debe ser un número entero"}
+            {}                                                       | {"name": "no puede estar vacío", "price": "es obligatorio", "quantity": "es obligatorio"}
+            {"name": "Teclado",                                      | {"body": "falta o no tiene un formato válido"}
+            ''                                                       | {"body": "falta o no tiene un formato válido"}
             """)
     @DisplayName("Responde 400 con cada campo y su mensaje cuando el producto no es válido")
     void rejectsInvalidProduct(String product, String expectedBody) throws Exception {
