@@ -563,8 +563,8 @@ class IndexControllerTests {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = {
-            "{\"name\": \"Ana\", \"lastname\": \"Gil\", \"email\": \"ana.gil@example.com\", \"age\": 0}",
-            "{\"name\": \"aaaaaaaaaaaaaaaaaaaa\", \"lastname\": \"bbbbbbbbbbbbbbbbbbbb\", \"email\": \"a@example.com\", \"age\": 110}"})
+            "{\"name\": \"Ana\", \"lastname\": \"Gil\", \"email\": \"ana.gil@example.com\", \"age\": 0, \"rut\": \"900123456-8\"}",
+            "{\"name\": \"aaaaaaaaaaaaaaaaaaaa\", \"lastname\": \"bbbbbbbbbbbbbbbbbbbb\", \"email\": \"a@example.com\", \"age\": 110, \"rut\": \"1234567890-2\"}"})
     @DisplayName("Recibe un usuario con nombre y apellido de 3 a 20 caracteres y lo devuelve con 201")
     void createsUser(String user) throws Exception {
         mockMvc.perform(post(USERS_URL).contentType(MediaType.APPLICATION_JSON).content(user))
@@ -575,19 +575,22 @@ class IndexControllerTests {
 
     @ParameterizedTest(name = "{0}")
     @CsvSource(delimiter = '|', textBlock = """
-            {"name": "Al", "lastname": "Gil", "email": "a@example.com", "age": 30}                    | {"name": "debe tener entre 3 y 20 caracteres"}
-            {"name": "aaaaaaaaaaaaaaaaaaaaa", "lastname": "Gil", "email": "a@example.com", "age": 30} | {"name": "debe tener entre 3 y 20 caracteres"}
-            {"name": "    ", "lastname": "Gil", "email": "a@example.com", "age": 30}                  | {"name": "no puede estar vacío"}
-            {"name": "Ana", "lastname": "Li", "email": "a@example.com", "age": 30}                    | {"lastname": "debe tener entre 3 y 20 caracteres"}
-            {"name": "Ana", "lastname": "bbbbbbbbbbbbbbbbbbbbb", "email": "a@example.com", "age": 30} | {"lastname": "debe tener entre 3 y 20 caracteres"}
-            {"name": "Ana", "lastname": "    ", "email": "a@example.com", "age": 30}                  | {"lastname": "no puede estar vacío"}
-            {"name": "Ana", "lastname": "Gil", "email": "ana.example.com", "age": 30}                 | {"email": "debe ser un email válido"}
-            {"name": "Ana", "lastname": "Gil", "email": "", "age": 30}                                | {"email": "no puede estar vacío"}
-            {"name": "Ana", "lastname": "Gil", "email": "a@example.com"}                   | {"age": "es obligatorio"}
-            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": -1}        | {"age": "debe ser como mínimo 0"}
-            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": 111}       | {"age": "debe ser como máximo 110"}
-            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": "abc"}     | {"age": "debe ser un número entero"}
-            {}                                                                             | {"name": "no puede estar vacío", "lastname": "no puede estar vacío", "email": "no puede estar vacío", "age": "es obligatorio"}
+            {"name": "Al", "lastname": "Gil", "email": "a@example.com", "age": 30, "rut": "900123456-8"} | {"name": "debe tener entre 3 y 20 caracteres"}
+            {"name": "aaaaaaaaaaaaaaaaaaaaa", "lastname": "Gil", "email": "a@example.com", "age": 30, "rut": "900123456-8"} | {"name": "debe tener entre 3 y 20 caracteres"}
+            {"name": "    ", "lastname": "Gil", "email": "a@example.com", "age": 30, "rut": "900123456-8"} | {"name": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Li", "email": "a@example.com", "age": 30, "rut": "900123456-8"} | {"lastname": "debe tener entre 3 y 20 caracteres"}
+            {"name": "Ana", "lastname": "bbbbbbbbbbbbbbbbbbbbb", "email": "a@example.com", "age": 30, "rut": "900123456-8"} | {"lastname": "debe tener entre 3 y 20 caracteres"}
+            {"name": "Ana", "lastname": "    ", "email": "a@example.com", "age": 30, "rut": "900123456-8"} | {"lastname": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Gil", "email": "ana.example.com", "age": 30, "rut": "900123456-8"} | {"email": "debe ser un email válido"}
+            {"name": "Ana", "lastname": "Gil", "email": "", "age": 30, "rut": "900123456-8"} | {"email": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "rut": "900123456-8"} | {"age": "es obligatorio"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": -1, "rut": "900123456-8"} | {"age": "debe ser como mínimo 0"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": 111, "rut": "900123456-8"} | {"age": "debe ser como máximo 110"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": "abc", "rut": "900123456-8"} | {"age": "debe ser un número entero"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": 30} | {"rut": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": 30, "rut": ""} | {"rut": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": 30, "rut": "900123456-7"} | {"rut": "debe ser un RUT colombiano válido, como 900123456-8"}
+            {} | {"name": "no puede estar vacío", "lastname": "no puede estar vacío", "email": "no puede estar vacío", "age": "es obligatorio", "rut": "no puede estar vacío"}
             """)
     @DisplayName("Responde 400 con cada campo y su mensaje cuando el usuario no es válido")
     void rejectsInvalidUser(String user, String expectedBody) throws Exception {

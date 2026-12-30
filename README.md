@@ -264,11 +264,12 @@ Recibe un `UserDto` en el cuerpo de la petición y lo devuelve con el estado 201
 | `lastname` | Obligatorio, no solo espacios, de 3 a 20 caracteres |
 | `email` | Obligatorio, con formato de email |
 | `age` | Obligatorio, número entero de 0 a 110 |
+| `rut` | Obligatorio, número del RUT colombiano (NIT): de 6 a 10 dígitos, sin puntos, un guion y el dígito de verificación correcto |
 
 ```bash
 curl -i -X POST "http://localhost:8080/api/v1/users" \
   -H "Content-Type: application/json" \
-  -d '{"name": "Ana", "lastname": "Gomez", "email": "ana.gomez@example.com", "age": 30}'
+  -d '{"name": "Ana", "lastname": "Gomez", "email": "ana.gomez@example.com", "age": 30, "rut": "900123456-8"}'
 ```
 
 ```json
@@ -276,7 +277,8 @@ curl -i -X POST "http://localhost:8080/api/v1/users" \
   "name": "Ana",
   "lastname": "Gomez",
   "email": "ana.gomez@example.com",
-  "age": 30
+  "age": 30,
+  "rut": "900123456-8"
 }
 ```
 
@@ -330,7 +332,8 @@ src/main/java/com/luis/course/claude/springboot
 ├── exception/         Manejo de errores de la API
 ├── model/             Modelos y DTOs
 ├── repository/        Acceso a datos (sin clases todavía)
-└── service/           Lógica de negocio (sin clases todavía)
+├── service/           Lógica de negocio (sin clases todavía)
+└── validation/        Validaciones personalizadas
 ```
 
 La configuración está en `src/main/resources/application.properties`.

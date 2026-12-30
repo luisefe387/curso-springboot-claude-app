@@ -1,6 +1,7 @@
 package com.luis.course.claude.springboot.model;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.luis.course.claude.springboot.validation.Rut;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -26,11 +27,16 @@ public record UserDto(
         @Min(value = 0, message = "debe ser como mínimo {value}")
         @Max(value = 110, message = "debe ser como máximo {value}")
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        Integer age) {
+        Integer age,
 
-    /** Usuario sin edad: el campo age no aparece en la respuesta. */
+        @NotBlank(message = "no puede estar vacío")
+        @Rut
+        @JsonInclude(JsonInclude.Include.NON_NULL)
+        String rut) {
+
+    /** Usuario sin edad ni RUT: esos campos no aparecen en la respuesta. */
     public UserDto(String name, String lastname, String email) {
-        this(name, lastname, email, null);
+        this(name, lastname, email, null, null);
     }
 
     @Override
