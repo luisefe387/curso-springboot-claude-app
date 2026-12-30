@@ -44,6 +44,7 @@ class IndexControllerTests {
 
     private static final String GREETING_URL = "/api/v1/greeting";
     private static final String GREETING_PARAM_URL = "/api/v1/greeting/param";
+    private static final String USERS_URL = "/api/v1/users";
     private static final String PRODUCTS_URL = "/api/v1/products";
     private static final String PRODUCT_URL = "/api/v1/products/{id}";
     private static final String PRODUCT_CODE_URL = "/api/v1/code/{code}";
@@ -556,6 +557,41 @@ class IndexControllerTests {
     @DisplayName("Responde 400 con cada campo y su mensaje cuando el producto no es válido")
     void rejectsInvalidProduct(String product, String expectedBody) throws Exception {
         mockMvc.perform(post(PRODUCTS_URL).contentType(MediaType.APPLICATION_JSON).content(product))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json(expectedBody, JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @ValueSource(strings = {
+            "{\"name\": \"Ana\", \"lastname\": \"Gil\", \"email\": \"ana.gil@example.com\", \"age\": 0}",
+            "{\"name\": \"aaaaaaaaaaaaaaaaaaaa\", \"lastname\": \"bbbbbbbbbbbbbbbbbbbb\", \"email\": \"a@example.com\", \"age\": 110}"})
+    @DisplayName("Recibe un usuario con nombre y apellido de 3 a 20 caracteres y lo devuelve con 201")
+    void createsUser(String user) throws Exception {
+        mockMvc.perform(post(USERS_URL).contentType(MediaType.APPLICATION_JSON).content(user))
+                .andExpect(status().isCreated())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(content().json(user, JsonCompareMode.STRICT));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @CsvSource(delimiter = '|', textBlock = """
+            {"name": "Al", "lastname": "Gil", "email": "a@example.com", "age": 30}                    | {"name": "debe tener entre 3 y 20 caracteres"}
+            {"name": "aaaaaaaaaaaaaaaaaaaaa", "lastname": "Gil", "email": "a@example.com", "age": 30} | {"name": "debe tener entre 3 y 20 caracteres"}
+            {"name": "    ", "lastname": "Gil", "email": "a@example.com", "age": 30}                  | {"name": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Li", "email": "a@example.com", "age": 30}                    | {"lastname": "debe tener entre 3 y 20 caracteres"}
+            {"name": "Ana", "lastname": "bbbbbbbbbbbbbbbbbbbbb", "email": "a@example.com", "age": 30} | {"lastname": "debe tener entre 3 y 20 caracteres"}
+            {"name": "Ana", "lastname": "    ", "email": "a@example.com", "age": 30}                  | {"lastname": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Gil", "email": "ana.example.com", "age": 30}                 | {"email": "debe ser un email válido"}
+            {"name": "Ana", "lastname": "Gil", "email": "", "age": 30}                                | {"email": "no puede estar vacío"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com"}                   | {"age": "es obligatorio"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": -1}        | {"age": "debe ser como mínimo 0"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": 111}       | {"age": "debe ser como máximo 110"}
+            {"name": "Ana", "lastname": "Gil", "email": "a@example.com", "age": "abc"}     | {"age": "debe ser un número entero"}
+            {}                                                                             | {"name": "no puede estar vacío", "lastname": "no puede estar vacío", "email": "no puede estar vacío", "age": "es obligatorio"}
+            """)
+    @DisplayName("Responde 400 con cada campo y su mensaje cuando el usuario no es válido")
+    void rejectsInvalidUser(String user, String expectedBody) throws Exception {
+        mockMvc.perform(post(USERS_URL).contentType(MediaType.APPLICATION_JSON).content(user))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().json(expectedBody, JsonCompareMode.STRICT));
     }

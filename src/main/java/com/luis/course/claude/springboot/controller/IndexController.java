@@ -184,4 +184,11 @@ public class IndexController {
         ProductResponseDto body = new ProductResponseDto("Producto recibido", newProduct);
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
+
+    @PostMapping("/users")
+    @Operation(summary = "Crear usuario", description = "Recibe un usuario en el cuerpo de la petición y lo devuelve; todavía no se guarda")
+    @ApiResponse(responseCode = "201", description = "Usuario recibido")
+    public ResponseEntity<UserDto> createUser(@Valid @RequestBody UserDto user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(user);
+    }
 }

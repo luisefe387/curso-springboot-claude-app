@@ -252,6 +252,34 @@ curl -i -X POST "http://localhost:8080/api/v1/products" \
 }
 ```
 
+### Crear usuario
+
+`POST /api/v1/users`
+
+Recibe un `UserDto` en el cuerpo de la petición y lo devuelve con el estado 201. Todavía no lo guarda.
+
+| Campo | Validación |
+| --- | --- |
+| `name` | Obligatorio, no solo espacios, de 3 a 20 caracteres |
+| `lastname` | Obligatorio, no solo espacios, de 3 a 20 caracteres |
+| `email` | Obligatorio, con formato de email |
+| `age` | Obligatorio, número entero de 0 a 110 |
+
+```bash
+curl -i -X POST "http://localhost:8080/api/v1/users" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Ana", "lastname": "Gomez", "email": "ana.gomez@example.com", "age": 30}'
+```
+
+```json
+{
+  "name": "Ana",
+  "lastname": "Gomez",
+  "email": "ana.gomez@example.com",
+  "age": 30
+}
+```
+
 ### Errores de validación
 
 Si un parámetro, una cabecera obligatoria o un campo del cuerpo falta o no es válido, la respuesta es un 400 que solo contiene cada nombre con su mensaje. Por ejemplo, para `/api/v1/greeting/param?name=Ana&limit=4&page=0`:
